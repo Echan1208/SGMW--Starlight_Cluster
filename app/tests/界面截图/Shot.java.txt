@@ -1,0 +1,44 @@
+package com.sgmwstarlight.starcluster;
+import java.lang.reflect.*; import java.util.*; import android.view.*; import android.widget.*;
+/** 把主界面画成 1832×912 的图片。参数：assets 输出目录 工具页名字（逗号分隔） [只量位置] */
+public class Shot {
+    static MainActivity a; static String out;
+    static void call(String m, Class<?>[] t, Object... v) throws Exception { Method q = MainActivity.class.getDeclaredMethod(m, t); q.setAccessible(true); q.invoke(a, v); }
+    static void pick(String n) throws Exception { call("pick", new Class<?>[]{String.class}, n); }
+    static void scene(String n) throws Exception { call("scene", new Class<?>[]{String.class, boolean.class}, n, true); }
+    /** 每个控件的位置，用来核对新旧两版有没有挪动：控件类型 x y 宽 高（文字和文字宽度不比） */
+    static void boxes(String page, View v, int x, int y, java.io.PrintStream o) {
+        if (v.vis != 0) return;
+        x += v.l; y += v.t;
+        String k = v.getClass().getSimpleName();
+        if (v instanceof SeekBar || k.equals("Toggle") || k.equals("IconKey") || k.equals("Swatch") || k.equals("PreviewView") || k.equals("Entry") || k.equals("ScrollView") || v instanceof TextView && v.clickable()) o.println(page + " " + k + " " + x + " " + y + " " + v.mw + " " + v.mh);
+        if (v instanceof ViewGroup && !k.equals("Toggle") && !k.equals("Entry")) for (View q : ((ViewGroup) v).ch) boxes(page, q, x, y, o);
+    }
+    static void size() { for (int i = 0; i < 2; i++) a.root.measure(View.MeasureSpec.mk(1832, View.MeasureSpec.EX), View.MeasureSpec.mk(912, View.MeasureSpec.EX)); }
+    static void shot(String n) throws Exception {
+        for (int i = 0; i < 2; i++) a.root.measure(View.MeasureSpec.mk(1832, View.MeasureSpec.EX), View.MeasureSpec.mk(912, View.MeasureSpec.EX));
+        java.awt.image.BufferedImage b = new java.awt.image.BufferedImage(1832, 992, 1); android.graphics.Canvas c = new android.graphics.Canvas(b.createGraphics());
+        if (a.getWindow().bg != null) a.getWindow().bg.draw(c, 1832, 992); else c.drawColor(0xff090b0e);
+        c.translate(0, 80); a.root.drawAll(c); javax.imageio.ImageIO.write(b, "png", new java.io.File(out + "/" + n + ".png"));
+    }
+    public static void main(String[] v) throws Exception {
+        android.content.res.AssetManager.DIR = v[0]; out = v[1]; a = new MainActivity(); a.onCreate(null); a.onResume();
+        for (int i = 0; i < 2; i++) a.root.measure(View.MeasureSpec.mk(1832, View.MeasureSpec.EX), View.MeasureSpec.mk(912, View.MeasureSpec.EX));
+        Tuner t = Hub.get(a);
+        java.io.PrintStream o = new java.io.PrintStream(out + "/位置.txt", "UTF-8");
+        int n = 0;
+        for (String g : Layout.GROUPS.keySet()) { if (!Layout.fits(g, t.layout.hybrid)) continue; pick(g); size(); boxes("元素" + n++, a.root, 0, 0, o); }
+        for (String g : v[2].split(",")) { pick(g); size(); boxes(g.replace("和", "与").replace("投图测试", "图像传输测试"), a.root, 0, 0, o); }
+        o.close();
+        if (v.length > 3) System.exit(0);
+        pick("车速"); shot("车速");
+        Layout.Item i = t.layout.byName.get("Trip_text"); t.layout.setColor(i, "#FFC400"); pick("小计里程"); shot("小计里程");
+        for (Layout.Item k : t.layout.group("时间")) t.show(k, false); pick("左前轮胎"); shot("轮胎");
+        pick("专辑封面"); shot("音乐"); pick("转向指引"); shot("地图"); pick("车辆模型"); shot("车模");
+        pick("方案与恢复"); scene("power"); shot("方案"); pick("连接与数据"); shot("连接"); pick("动画演示"); shot("演示"); pick("图像传输测试"); shot("投图"); pick("关于"); shot("关于");
+        android.content.pm.PackageManager.range = 0; pick("连接与数据"); shot("没装里程记录"); android.content.pm.PackageManager.range = 1; pick("连接与数据"); shot("里程记录太旧"); android.content.pm.PackageManager.range = 2; Hub.prefs(a).edit().putBoolean(Hub.RANGE, true).apply(); t.setRange(212); call("refresh", new Class<?>[0]); pick("连接与数据"); scene("home"); shot("续航已打开"); Hub.prefs(a).edit().putBoolean(Hub.RANGE, false).apply(); t.setRange(-1);
+        android.app.NotificationManager.ok = false; pick("连接与数据"); shot("未授权"); android.app.NotificationManager.ok = true;
+        t.layout.hybrid = true; call("refresh", new Class<?>[0]); pick("油量与续航"); shot("混动主页"); pick("近50km电耗"); shot("混动电能"); t.layout.hybrid = false; call("refresh", new Class<?>[0]); pick("车速");
+        pick("歌曲名称"); Field f = MainActivity.class.getDeclaredField("day"); f.setAccessible(true); ((TextView) f.get(a)).performClick(); shot("音乐白天"); System.exit(0);
+    }
+}

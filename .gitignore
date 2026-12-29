@@ -1,12 +1,16 @@
-# Build output
-/build/
-/dist/
+# 编译产物
+build/
+dist/
+/work*/
 /preview/
 *.apk
 *.zip
 *.idsig
+*.o
+__pycache__/
+firmware/工具/绘制模拟器/paint
 
-# Signing keys must never be committed
+# 签名文件绝不能提交
 *.p12
 *.jks
 *.keystore

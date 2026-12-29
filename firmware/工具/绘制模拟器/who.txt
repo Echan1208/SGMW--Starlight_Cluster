@@ -1,0 +1,9 @@
+quiet
+step 30
+car 0 P N 0 0 0 3 1
+fn 2019c21c "driving_page"
+step 30
+poke 20295800 0x3130494d
+go 20 0 0
+who
+go 6 30 34

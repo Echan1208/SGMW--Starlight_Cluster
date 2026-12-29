@@ -1,0 +1,31 @@
+quiet
+step 30
+car 0 P N 0 0 0 3 1
+fn 2019c21c "driving_page"
+step 30
+poke 20295800 0x3130494d
+go 20 0 0
+echo 正常 30 毫秒
+go 60 0 60
+pos
+go 40 60 60
+pos
+echo 忽快忽慢 5/55/30/10/50
+dts 5 55 30 10 50
+go 60 60 90
+pos
+go 60 90 90
+pos
+echo 卡顿：1 秒一次，中间夹 33 次快速补刷新
+dts 1000 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
+go 99 90 40
+pos
+echo 恢复正常
+dts 30
+go 60 40 40
+pos
+go 30 40 40
+echo 倒车与前进切换
+go 40 40 0
+go 30 0 0
+pos

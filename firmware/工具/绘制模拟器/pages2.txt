@@ -1,0 +1,32 @@
+quiet
+step 30
+car 0 P N 0 0 0 3 2
+fn 2019c21c "driving_page"
+step 30
+poke 20295800 0x3130494d
+go 20 0 0
+echo 主题2 第1页
+car 60 D N 0 0 0 3 2
+go 10 60 60
+go 40 60 90 N 20
+go 30 90 90 N 20
+echo 主题2 第2页
+car 60 D N 0 0 1 3 2
+go 10 60 60
+go 40 60 90 N 20
+go 30 90 90 N 20
+echo 主题2 第3页
+car 60 D N 0 0 2 3 2
+go 10 60 60
+go 40 60 90 N 20
+go 30 90 90 N 20
+echo 主题2 第4页
+car 60 D N 0 0 0 3 2
+go 10 60 60
+go 40 60 90 N 20
+go 30 90 90 N 20
+echo 主题2 第5页
+car 60 D N 0 0 1 3 2
+go 10 60 60
+go 40 60 90 N 20
+go 30 90 90 N 20
