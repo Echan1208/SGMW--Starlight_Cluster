@@ -51,11 +51,11 @@ def scaled(n,k,fx=0,fy=0):
     w,h=size(n); W=math.ceil(fx+w*k-.05); H=math.ceil(fy+h*k-.05)
     SP[n]=(W,H,f'<img src="orig/{n}.png" style="position:absolute;left:{fx:.3f}px;top:{fy:.3f}px;width:{w*k:.3f}px;height:{h*k:.3f}px">')
 def blank(n): assert have(n),n; SP[n]=(16,16,'')
-TYRES=(('LF','左前轮'),('LR','左后轮'),('RF','右前轮'),('RR','右后轮')); BGS={}; TABW=264; SIDE='rgba(125,133,143,.5)'; DOT=1145; CVX,CVY,CVS=72,138,224; RY0,RH,RW,WW=62,366,430,250
+TYRES=(('LF','左前轮'),('LR','左后轮'),('RF','右前轮'),('RR','右后轮')); BGS={}; TABW=264; DIVL,DIVR=150,1129; SIDE='rgba(125,133,143,.5)'; DOT=1145; CVX,CVY,CVS=72,138,224; RY0,RH,RW,WW=62,366,430,250
 for c in (NIGHT,DAY):
     i=c['i']
     bg='<rect width="1280" height="480" fill="#000"/>' if i=='1' else '<defs><radialGradient id="dayg" cx="640" cy="168" r="768" gradientUnits="userSpaceOnUse" gradientTransform="translate(0 32) scale(1 .81)"><stop offset="0" stop-color="#fff"/><stop offset=".48" stop-color="#f1f3f5"/><stop offset="1" stop-color="#dfe3e8"/></radialGradient></defs><rect width="1280" height="480" fill="#dfe3e8"/><rect width="1280" height="480" fill="url(#dayg)"/>'
-    div=''.join(f'<rect x="{x}" y="446" width="1" height="18" fill="{c["line"]}"/>' for x in (150,1184)); BGS[i]=bg
+    div=''.join(f'<rect x="{x}" y="446" width="1" height="18" fill="{c["line"]}"/>' for x in (DIVL,DIVR)); BGS[i]=bg
     svg('Bg_'+i,0,0,1280,480,bg+f'<rect x="24" y="428" width="1232" height="1" fill="{c["line"]}"/>'+div)
     # 驾驶模式：光晕（模式名是底栏最右边的文字）
     for m,(word,gc,wc) in MODES.items():
@@ -85,8 +85,10 @@ for c in (NIGHT,DAY):
     bat=lambda col:f'<rect x="1" y="1" width="25" height="14" rx="3.5" fill="none" stroke="{col}" stroke-width="2"/><rect x="4" y="4" width="18" height="8" rx="1.5" fill="{col}"/><rect x="27.5" y="5" width="2.5" height="6" rx="1" fill="{col}"/>'
     svg('BatterySoc_ICON'+i,0,0,32,16,bat(c['ok']))
     svg('BatterySoc_bg'+i,0,-2,164,8,f'<rect width="164" height="4" rx="2" fill="{c["track"]}"/>')
-    svg('FuelOil_bg'+i,0,-2,78,8,f'<rect width="78" height="4" rx="2" fill="{c["track"]}"/>')
-    for n in ('FuelOil_ICON','FuelOil_ICONy'): scaled(n+i,.55)
+    svg('FuelOil_bg'+i,0,-2,164,8,f'<rect width="164" height="4" rx="2" fill="{c["track"]}"/>')
+    # 油量图标：和电量图标一样的画法、一样大的框；油少时原程序换成 y（黄色）
+    pump=lambda col:f'<g fill="none" stroke="{col}" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 15 V3.2 Q3 1 5.2 1 H10.4 Q12.6 1 12.6 3.2 V15 M1 15 H14.6"/><path d="M12.8 8.2 H14.2 Q15.7 8.2 15.7 9.7 V11.4 Q15.7 12.9 17.1 12.9 Q18.5 12.9 18.5 11.4 V5.6 L15.7 2.7" stroke-width="1.7"/></g><rect x="5.6" y="3.7" width="4.4" height="3.6" rx=".8" fill="{col}"/>'
+    svg('FuelOil_ICON'+i,0,0,20,16,pump('#3d8bff' if i=='1' else '#2371e6')); svg('FuelOil_ICONy'+i,0,0,20,16,pump('#ff9f1a'))
     # 两侧分隔横条（左右各一条，一张图）
     svg('PWR_PageBg'+i,72,-6,1136,16,f'<rect x="72" y="0" width="250" height="3" rx="1.5" fill="{SIDE}"/><rect x="958" y="0" width="{DOT-8-958}" height="3" rx="1.5" fill="{SIDE}"/><rect x="{DOT+8}" y="0" width="{1208-DOT-8}" height="3" rx="1.5" fill="{SIDE}"/><circle cx="{DOT}" cy="1.5" r="5" fill="#fff" stroke="{"none" if i=="1" else "rgba(10,14,20,.45)"}" stroke-width="1.2"/>')
     svg('TempUnit'+i,0,0,23,20,f'<circle cx="3.6" cy="4.6" r="2.4" fill="none" stroke="{c["dim"]}" stroke-width="1.7"/>'+tx(7.4,18,'C',19,c['dim'],'MM'))
@@ -111,7 +113,7 @@ for c in (NIGHT,DAY):
         d=math.hypot(cx-640,(cy-250)/.72); r=3.2+6.2*min(1,max(0,(d-110)/300))**.8
         return r*(.62 if cy>428 else .75 if cy<50 else 1)
     dots=''.join(f'<circle cx="{10+20*a}" cy="{10+20*e}" r="{hr(10+20*a,10+20*e):.2f}" fill="url(#h{i})"/>' for a in range(64) for e in range(24))
-    svg(f'MiDots{i}',0,0,1280,480,f'<defs><radialGradient id="h{i}"><stop offset="0" stop-color="#000"/><stop offset=".42" stop-color="#000"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient><mask id="hm{i}" maskUnits="userSpaceOnUse" x="0" y="0" width="1280" height="480"><rect width="1280" height="480" fill="#fff"/>{dots}<path d="M24 428h1232v1h-1232zM150 446h1v18h-1zM1184 446h1v18h-1z" fill="#fff"/></mask></defs><g mask="url(#hm{i})">{BGS[i]}</g><rect x="24" y="428" width="1232" height="1" fill="{c["line"]}"/><rect x="150" y="446" width="1" height="18" fill="{c["line"]}"/><rect x="1184" y="446" width="1" height="18" fill="{c["line"]}"/>')      # 底栏的分隔线补在板子上，那几个点不开孔，不然透过圆孔看成虚线
+    svg(f'MiDots{i}',0,0,1280,480,f'<defs><radialGradient id="h{i}"><stop offset="0" stop-color="#000"/><stop offset=".42" stop-color="#000"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient><mask id="hm{i}" maskUnits="userSpaceOnUse" x="0" y="0" width="1280" height="480"><rect width="1280" height="480" fill="#fff"/>{dots}<path d="M24 428h1232v1h-1232zM{DIVL} 446h1v18h-1zM{DIVR} 446h1v18h-1z" fill="#fff"/></mask></defs><g mask="url(#hm{i})">{BGS[i]}</g><rect x="24" y="428" width="1232" height="1" fill="{c["line"]}"/><rect x="{DIVL}" y="446" width="1" height="18" fill="{c["line"]}"/><rect x="{DIVR}" y="446" width="1" height="18" fill="{c["line"]}"/>')      # 底栏的分隔线补在板子上，那几个点不开孔，不然透过圆孔看成虚线
     for n in ('BgDrivingAdorn_L','BgDrivingAdorn_R','BgDrivingAdorn_B','DrivingBg_Lane','PWR_Bg','TirePressure_Car'):
         if not(ADAS and n=='DrivingBg_Lane'): blank(n+i)
     if ADAS:   # 路面和两条边线：近处清楚，往远处淡掉。车速单位在它上面（下沿 266）
@@ -121,12 +123,68 @@ for t,s in TYRES: svg('TirePressure_red'+t,0,0,70,30,tx(0,24,s,23,'#ff3b45','CN'
 for n in ('TireLineW','TireLineB'): blank(n)
 svg('BatterySoc_ICONy',0,0,32,16,bat('#ff9f1a'))
 for n,col in (('G','#2fd673'),('Y','#ffb020'),('R','#ff3b45')): svg('BatterySoc_'+n,0,-2,164,8,f'<rect width="164" height="4" rx="2" fill="{col}"/>')
-for n,col in (('B','#3d8bff'),('Y','#ffb020'),('R','#ff3b45')): svg('FuelOil_'+n,0,-2,78,8,f'<rect width="78" height="4" rx="2" fill="{col}"/>')
+for n,col in (('B','#3d8bff'),('Y','#ffb020'),('R','#ff3b45')): svg('FuelOil_'+n,0,-2,164,8,f'<rect width="164" height="4" rx="2" fill="{col}"/>')
 for n in ('PWR_barPb','PWR_barPy','PWR_barN'): blank(n)
+# ---------- 混动能量流图：上面发动机、下面电池、两边车轮，中间十字是能量走的路 ----------
+FX0,FY0,HUBX,HUBY,BATY=72,142,197,241.5,302      # 整块左上角、十字中心、电池上沿；中心和别的页面的横线（y=241）对齐
+EG0,EG1,WL,WR,BT=182,HUBY,97,297,300             # 发动机下沿、轮子内侧、电池上沿（留一点空）
+BLUE,GREEN='#2f8dff','#1fc46a'; IDLE='rgba(125,133,143,.38)'
+FW0,FH0=250,196
+def seg(x0,y0,x1,y1,col,o=1): return f'<path d="M{x0} {y0} L{x1} {y1}" stroke="{col}" stroke-opacity="{o}" stroke-width="5" stroke-linecap="round" fill="none"/>'
+def tip(x,y,d,col):      # 箭头尖：d 是朝向
+    a={'L':0,'R':180,'D':-90,'U':90}[d]; return f'<path d="M0 0 L11 -9 L8 0 L11 9 Z" transform="translate({x} {y}) rotate({a})" fill="{col}"/>'
+# 每种状态：名字、上段（发动机—中心）、下段（中心—电池）、横段（中心—车轮）。B 蓝色驱动 / G 绿色充电 / 空 不走
+FLOWST=[('待机','','',''),('燃油驱动','B','','B'),('行车充电','B','G','B'),('动能回收','','G','G'),('动能回收','','G','G'),('混合驱动','B','U','B'),('怠速充电','G','G',''),('燃油直驱','B','','B'),('混合驱动','B','U','B'),('行车充电','B','G','B'),('动能回收','','G','G'),('动能回收','','G','G'),('纯电驱动','','U','B'),('怠速','','','')]
+# 发动机（工作时变蓝，不工作是灰的）和电池外框直接画进每种状态的底图，“发动机”“电池”两个字画进车轮那张图（它分日夜）：少三个单独的元素，每帧少画三次
+def engine(col,f): return f'<g fill="{f}" stroke="{col}" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><path d="M12 11.5 H18 L21.5 8 H34 L38.5 13.5 H42 V18 H46 V13.5 H50.5 V30.5 H46 V26 H42 V29 L37 34 H20 L15.5 29.5 H12 Z"/><path d="M21 3 H34.5 M27.7 3 V8 M12 20.5 H5 M5 14.5 V26.5" fill="none"/></g>'
+ENGON={1,2,4,5,6,7,8,9,10,13}      # 原厂程序在这些状态里把发动机画成工作的样子
+for k,(word,u,d,h) in enumerate(FLOWST):
+    C=lambda q:{'B':BLUE,'U':BLUE,'G':GREEN,'':IDLE}[q]; O=lambda q:.42 if q else 1
+    b=seg(HUBX,EG0+2,HUBX,HUBY-3,C(u),O(u))+seg(HUBX,HUBY+3,HUBX,BT-4-(6 if d=='G' else 0),C(d),O(d))+seg(WL+3+(7 if h=='B' else 0),HUBY,HUBX-3,HUBY,C(h),O(h))+seg(HUBX+3,HUBY,WR-3-(7 if h=='B' else 0),HUBY,C(h),O(h))
+    if h=='B': b+=tip(WL,HUBY,'L',BLUE)+tip(WR,HUBY,'R',BLUE)
+    if d=='G': b+=tip(HUBX,BT,'D',GREEN)
+    hub=GREEN if 'G' in (h,) or (u=='G') else BLUE if h else '#7d858f'
+    b+=f'<circle cx="{HUBX}" cy="{HUBY}" r="6" fill="{hub}"/>'
+    b+=tx(FX0,170,word,20,GREEN if hub==GREEN else BLUE if h else '#8d939c','CN')
+    b+=f'<g transform="translate({HUBX-27} {FY0+4})">'+(engine(BLUE,'rgba(47,141,255,.28)') if k in ENGON else engine('#8d939c','none'))+'</g>'
+    b+=f'<g transform="translate({HUBX-33} {BATY})"><rect x="1.3" y="1.3" width="59.4" height="27.4" rx="6" fill="none" stroke="#8d939c" stroke-width="2.6"/><rect x="62" y="9.5" width="3.4" height="11" rx="1.6" fill="#8d939c"/></g>'
+    svg('EngyFlwBg%d'%k,FX0,FY0,FW0,FH0,b)
+def comet(k,L,n,col):
+    """一段长 L 的流光，从 0 流向 L：每 30 像素一颗，头亮尾淡，出发和到头时淡入淡出。n 是 12 帧里的第几帧，k 用来区分颜色渐变的名字"""
+    P=30; o=''
+    for q in range(-1,int(L/P)+2):
+        z=q*P+P*n/12; x0,x1=max(0,z-22),min(L,z)
+        if x1-x0<1.5: continue
+        g=f'{k}{q+1}'; o+=f'<linearGradient id="{g}" gradientUnits="userSpaceOnUse" x1="{z-22:.2f}" x2="{z:.2f}" y1="0" y2="0"><stop offset="0" stop-color="{col}" stop-opacity="0"/><stop offset=".72" stop-color="{col}"/><stop offset="1" stop-color="#fff"/></linearGradient><rect x="{x0:.2f}" y="-2.5" width="{x1-x0:.2f}" height="5" rx="2.5" fill="url(#{g})"/>'
+    return o
+# 名字 -> (x,y,宽,高,[每段：起点、方向、长度、颜色])
+H0,HW=WL+8,WR-WL-16; UT,UL=EG0+2,53; DT,DL=244,44
+FLOWS={'_NotArrowsH':(H0,235,HW,13,[(H0,HUBY,0,HUBX-H0-6,GREEN),(H0+HW,HUBY,180,H0+HW-HUBX-6,GREEN)]),
+ '_ArrowsH':(H0,235,HW,13,[(HUBX-6,HUBY,180,HUBX-6-H0,BLUE),(HUBX+6,HUBY,0,H0+HW-HUBX-6,BLUE)]),
+ '_UpV':(HUBX-6,UT,12,UL,[(HUBX,UT,90,UL,BLUE)]),
+ '_DownNotArrowsV':(HUBX-6,DT,12,DL+8,[(HUBX,DT+DL+8,-90,DL+4,BLUE)]),
+ '_DownArrowsV':(HUBX-6,DT,12,DL,[(HUBX,DT+4,90,DL-4,GREEN)]),
+ '6_V':(HUBX-6,UT,12,DT+DL-UT,[(HUBX,UT,90,DT+DL-UT,GREEN)])}
+for n,(x,y,w,h,G) in FLOWS.items():
+    for f in range(12): svg(f'EngyFlwAni{n}{f+1}',x,y,w,h,''.join(f'<g transform="translate({a} {b}) rotate({r})">{comet(f"cm{n}_{f}_{j}_",L,f,col)}</g>' for j,(a,b,r,L,col) in enumerate(G)))
+for n,col in (('Blue',BLUE),('Green',GREEN)): svg('EngyFlwCoupler_'+n,-14,-14.5,28,29,f'<circle r="10.5" fill="#fff"/><circle r="10.5" fill="none" stroke="{col}" stroke-width="4"/><circle r="4" fill="{col}"/>')
+# 电池里绿色的长短是电量
+svg('EngyFlwBat_fg',0,0,53,20,f'<rect x=".5" width="52.5" height="20" rx="3" fill="{GREEN}"/>')
+for n in ('EngyFlwBat_HighLight','EngyFlwBat_NotWork','EngyTransCar','EngyFlwBat_Bg','EngyFlwEngine_Work','EngyFlwEngine_NotWork','EngyFlwCarMod1','EngyFlwCarMod2'): blank(n)
+for c in (NIGHT,DAY):
+    i=c['i']; words=tx(HUBX+37,171,'发动机',17,c['dim'],'CN')+tx(HUBX+44,323,'电池',17,c['dim'],'CN')
+    for n,col,o in (('Work',c['fg'],.95),('NotWork',c['dim'],.6)):
+        t=lambda x:f'<rect x="{x}" y="0" width="20" height="51" rx="5.5" fill="{col}" fill-opacity="{o}"/>'+''.join(f'<path d="M{x+3} {y} l7 3.4 l7 -3.4" stroke="{"#000" if i=="1" else "#fff"}" stroke-width="1.8" fill="none" stroke-opacity=".75"/>' for y in (6.5,15.5,24.5,33.5,42.5))
+        svg(f'EngyFlwWheel_{n}{i}',FX0,152,250,180,f'<g transform="translate({FX0} 216)">'+t(0)+t(230)+'</g>'+words)
 # 功率亮条：A 弧线 / L 竖线（运动），P 输出蓝 / G 急加速金 / N 回收绿，左右各一张
 FX=dict(L=XM-4,R=1280-XM-DX-4); FW=DX+8
 for kind,p,col in (('A','P','#2f8dff'),('A','N','#1fc46a'),('L','P','#2f8dff'),('L','G','#ffc21a'),('L','N','#1fc46a')):
     for q in 'LR': a,z=(CY0-2,CY0-HH) if p!='N' else (CY0+2,CY0+HH); svg(f'MiFill{kind}{p}{q}',FX[q],min(a,z) if p!='N' else CY0,FW,HH,f'<path d="{curve(q,a,z,kind=="L")}" stroke="{col}" stroke-width="6" fill="none"/>')
+# 混动第三页右边不变的字（标题、单位）和中间的横线：日夜各一张整图。原来是 13 个文字元素，每帧都要重新排一遍，这一页会因此掉帧
+C1,C2,C3=958,1046,1132
+HEVT=((C1,176,'综合能耗','L/100km',13),(C2,176,'电耗','kWh/100km',12),(C3,176,'油耗','L/100km',12),(C1,276,'输出功率','%',13),(C2,276,'总续航','km',12),(C3,276,'HEV里程','km',12))
+for i,col in (('1','#9FA1A3'),('2','#6E7072')):
+    svg('MiHevT'+i,956,130,256,204,tx(C1,146,'近50km平均',14,col,'CN')+''.join(tx(x,y,a,18,col,'CN')+tx(x,y+50,u,s,col,'MM') for x,y,a,u,s in HEVT)+f'<rect x="958" y="242" width="250" height="3" rx="1.5" fill="{SIDE}"/>')
 svg('MiSide',0,-2,250,8,f'<rect width="250" height="3" rx="1.5" fill="{SIDE}"/>')
 for q in 'LR': svg('MiStrip'+q,0,0,96,288,'')   # 空白，内容由附加代码写进内存
 CLEAR={'MiFlat':(1280,480),'MiWork':(512,256)}; NEW+=list(CLEAR)   # 空白：水波纹期间的整屏拼图和工作内存。不进大图，免得别的图挪位置
@@ -242,10 +300,24 @@ for p,src in (('P','Power_barP'),('N','Power_barN')):
         w=json.loads(json.dumps(N[src])); n=f'MiPow{p}{q}'; w['p']=[('name',n) if k=='name' else (k,f'MiFillA{p}{q}') if k=='style:normal:fg_image' else (k,v) for k,v in w['p']]; T['c'].insert(T['c'].index(N['MiScale'])+1,w); N[n]=w; PAR[n]=T
         rect(n,FX[q],CY0-HH if p=='P' else CY0,FW,HH)
 for n in ('Power_barP','Power_barN'): rect(n,0,476,1,1)
-rect('FuelOil_ICON',28,52,18,14); label('FuelOilRange_dat',85,66,15,40,'right'); label('FuelOilRange_unit',87,66,12,26,font='Montserrat_Medium'); rect('FuelOil_bar',28,70,78,8)
+# 底栏（分隔线 428 以下，429–480）：每一组的上边和下边留一样宽。电量、油量、驾驶模式都是“一行字 + 下面一条线”，字的基线 457、线 463–467；总里程只有一行字，单独居中
+# 电量在左（总里程右边）：图标、百分比、续航；油量在右（驾驶模式左边）是它的镜像：续航、百分比、图标，油量条也从图标那头（右边）往左长
+# 百分比紧跟图标、单位紧跟数字：左对齐的数字后面那个单位（电量的 %、油量续航的 km）由附加代码按数字实际宽度摆，这里先按常见位数摆
+BB,BM=457,462
+def energy(x,icon,pct,pu,rng,ru,bar,mir):
+    im=get(icon,'image'); im=im if im in SP else im+'1'; w,h=SP[im][:2]; rect(bar,x,BB+4,164,8)
+    if not mir:
+        image(icon,x,BB-h+.4); label(pct,x+w+4,BB,22,44); label(pu,x+w+4+27,BB,16,18,font='Montserrat_Medium')
+        label(rng,x+141,BB,17,46,'right'); label(ru,x+143,BB,13,28,font='Montserrat_Medium')
+    else:
+        image(icon,x+164-w,BB-h+.4); label(pu,x+164-w-7,BB,16,20,'right',font='Montserrat_Medium'); label(pct,x+164-w-7-17,BB,22,44,'right')
+        label(rng,x,BB,17,46); label(ru,x+36,BB,13,28,font='Montserrat_Medium'); prop(N[bar],'reverse','true')
+GX=174
 # 油量原来和混动的模式光晕在同一组，会被水波纹的板子盖住：单独成组放到上面，是不是混动由附加代码控制显示
 new(None,'view','MiFuel',0,0,1280,480,visible='false')
+text('MiFuel','MiFuelPct','',0,457,22,42,'right','Montserrat_Semi_Bold'); text('MiFuel','MiFuelPctU','%',0,457,16,20,'right','Montserrat_Medium')
 for n in ('FuelOil_ICON','FuelOil_bar','FuelOilRange_dat','FuelOilRange_unit'): w=N[n]; PAR[n]['c'].remove(w); N['MiFuel']['c'].append(w); PAR[n]=N['MiFuel']
+energy(1280-GX-164,'FuelOil_ICON','MiFuelPct','MiFuelPctU','FuelOilRange_dat','FuelOilRange_unit','FuelOil_bar',1)
 top('ICON_EVorHEV','MiScale'); label('ICON_EVorHEV',640,74,18,80,'center',font='default')
 # 第一页：左小计里程，右功率
 full('subpage1'); prop(N['PWR_PageBg'],'image','PWR_PageBg2'); image('PWR_PageBg',72,236); image('Power_img',0,0)
@@ -254,7 +326,7 @@ label('Trip_text',72,226,26,112,font='default'); label('Trip_unit',186,226,18,60
 label('Power_text',1208,226,26,112,'right',font='default'); label('Power_unit',1094,226,18,60,'right',font='Montserrat_Medium'); label('Power_data',1208,302,50,250,'right')
 # 总里程：底栏左侧，一直显示
 for n in ('ODO_text','ODO_unit','ODO_data'): top(n)
-label('ODO_data',96,462,21,92,'right'); label('ODO_unit',101,462,14,30,font='Montserrat_Medium'); rect('ODO_text',0,476,1,1,visible='false')
+label('ODO_data',96,BM,21,92,'right'); label('ODO_unit',101,BM,14,30,font='Montserrat_Medium'); rect('ODO_text',0,476,1,1,visible='false')
 # 第二页：轮胎。左横线上方左前、下方左后；右横线上方右前、下方右后
 full('subpage2')
 for n in ('TirePressure_Car','TireLineW','TireLineB'): image(n,0,0)
@@ -274,15 +346,28 @@ def cell(p,x,y0,right):
     label(p+'_text',x,y0,22,96,a,font='default'); label(p+'_unit',x+s*98,y0,16,50,a,font='Montserrat_Medium'); label(p+'_data',x,y0+(48 if y0<250 else 46),38,200,a)
 cell('PowerPct',72,184,0); cell('Voltage',72,280,0); cell('Current',1208,184,1); cell('MotorSpeed',1208,280,1)
 pic('subpage3EV','MiSide3L','MiSide',72,240); pic('subpage3EV','MiSide3R','MiSide',958,240)
-# 混动车的第三页：左 近 50 公里的电耗 / 油耗，右 总续航 / HEV 里程。原来分在两页里，两页一起显示；累计能耗和能量流两页不再用
+# 混动车的第三页（纯电车看不到，纯电的第三页是上面的 subpage3EV）：左边能量流图，右边六个数字。
+# 右边横线上面是近 50 公里平均能耗（综合、电耗、油耗），下面是输出功率、总续航、HEV 里程
 full('subpage3PHEV'); full('subpage5PHEV')
-def hcell(p,q,x,y0,right,name,dx,wt,wu):
-    a='right' if right else 'left'; s=-1 if right else 1
-    label(p+q+'Text',x,y0,22,wt,a,font='default',text=name); label(p+q+'Unit',x+s*dx,y0,16,wu,a,font='Montserrat_Medium'); label(p+q+'Dat',x,y0+(48 if y0<250 else 46),38,200,a)
-for q,y,t in (('_Bat',184,'近50km电耗'),('_Fuel',280,'近50km油耗')): hcell('Page3_AvgEngConsp',q,72,y,0,t,146,144,112)
-for q,y,t,d in (('_TotalRange_',184,'总续航',76),('_HEVOdo_',280,'HEV里程',101)): hcell('Page5',q,1208,y,1,t,d,d-2,50)
-for n in ('Page3_AvgEngConsp_ICON','Page3_AvgEngConsp_Text','Page3_AvgEngConsp_Unit','Page3_AvgEngConsp_Dat','Page5_PowerPct_Text','Page5_PowerPct_Unit','Page5_PowerPct_Dat'): rect(n,0,476,1,1,visible='false')
-pic('subpage3PHEV','MiSide3HL','MiSide',72,240); pic('subpage5PHEV','MiSide3HR','MiSide',958,240)
+def hcell(p,x,y,w,big=0):
+    label(p+'Dat',x-(1 if big else 0),y+(33 if big else 30),36 if big else 25,w+(4 if big else 8))
+    for q in ('Text','Unit'): rect(p+q,1280,0,16,16,visible='false')      # 标题和单位画在 MiHevT 这张图里
+hcell('Page3_AvgEngConsp_',C1,176,84,1); hcell('Page3_AvgEngConsp_Bat',C2,176,82); hcell('Page3_AvgEngConsp_Fuel',C3,176,80)
+hcell('Page5_PowerPct_',C1,276,84,1); hcell('Page5_TotalRange_',C2,276,78); hcell('Page5_HEVOdo_',C3,276,80)
+rect('Page3_AvgEngConsp_ICON',1280,0,16,16,visible='false'); pic('subpage5PHEV','MiHevT','MiHevT1',956,130)
+# 能量流图：什么时候画哪一张、哪几段在流动，都是原厂程序按车辆数据决定的（14 种状态），这里只换画法和位置。
+# 原来在第 6 页里，搬到第 3 页；动画由附加代码 flow 控制，只有看得见时才动
+def flowpic(n,im,x,y,**p):
+    w=N[n]; w['p']=[q for q in w['p'] if q[0]!='self_layout']; rect(n,x,y,*SP[im][:2],**p)
+new('subpage3PHEV','view','MiFlow',0,0,1280,480,visible='true')      # 整个能量流图放在一个框里，仪表调试 App 挪动、隐藏时只动这一个框
+for w in list(N['subpage6PHEV']['c']): PAR[dict(w['p'])['name']]=N['MiFlow']; N['MiFlow']['c'].append(w)
+N['subpage6PHEV']['c'].clear()
+flowpic('EngyFlwCarMod','EngyFlwCarMod1',1280,0); flowpic('EngyFlwWheel','EngyFlwWheel_Work1',FX0,152); flowpic('EngyFlwEngine','EngyFlwEngine_Work',1280,0)
+flowpic('EngyFlwBat_Bg','EngyFlwBat_Bg',1280,0); flowpic('EngyFlwBat_HighLight','EngyFlwBat_HighLight',1280,0); flowpic('EngyFlwBat_NotWork','EngyFlwBat_NotWork',1280,0); flowpic('EngyTransCar','EngyTransCar',1280,0)
+for n in ('EngyFlwCarMod','EngyFlwEngine','EngyFlwBat_Bg','EngyFlwBat_HighLight','EngyFlwBat_NotWork','EngyTransCar'): prop(N[n],'visible','false')      # 已经画进别的图里，不用再逐个处理
+rect('EngyFlwBatSoc_bar',HUBX-28,BATY+5,53,20); flowpic('EngyFlwBg','EngyFlwBg0',FX0,FY0)
+for n in FLOWS: flowpic('EngyFlwAni'+n,f'EngyFlwAni{n}1',*FLOWS[n][:2],interval=66)
+flowpic('EngyFlwCoupler','EngyFlwCoupler_Blue',HUBX-14,227)
 # 第四页：音乐。封面是车机发来的小图（JpegCardL），上面盖一层圆角边框
 DIM='#8D939C'
 new(None,'view','MusicPage',0,0,1280,480,'subpage3EV',visible='false'); sides('MusicPage','-')
@@ -306,15 +391,14 @@ text('MapOn','MapNext','',1208,282,24,290,'right'); text('MapOn','MapRemain','',
 box('MapOn','MapBar',958,241,12,5,'#2F8DFF',2); prop(N['MapBar'],'visible','false'); pic('MapOn','MapMark','MapMark',958,232,visible='false')
 text('MapOff','MapIdleL','暂未开启导航',72,226,26,250,'left',color=DIM); text('MapOff','MapIdleR','暂未开启导航',1208,226,26,250,'right',color=DIM)
 # 电量续航
-image('BatterySoc_ICON',28,14); label('BatSoc_dat',101,30,22,42,'right'); label('BatSoc_unit',103,30,16,20,font='Montserrat_Medium')
-label('BatRange_dat',166,30,17,46,'right'); label('BatRange_unit',168,30,13,28,font='Montserrat_Medium'); rect('BatSoc_bar',28,36,164,8)
+energy(GX,'BatterySoc_ICON','BatSoc_dat','BatSoc_unit','BatRange_dat','BatRange_unit','BatSoc_bar',0)
 # 时间（由车机 App 发送）
 label('ClockTime',1224,36,22,112,'center'); label('ClockDate',1200,52,12,160,'center',font='default')
 # 页签
 rect('SubpageICON_PHEV',0,464,16,16); rect('SubpageICON_EV',0,464,16,16)   # 原来的 3 页图标停用，换成自己的 5 页图标
 pic(None,'MiTabs','SubpageNum5_1_1',640-TABW//2,437)
-# 驾驶模式名：底栏最右边，在竖分隔线（1184）和底栏右端（1256）的正中
-text(None,'ModeText','标准',1220,461,20,70,'center',color='#4D93FF'); box(None,'ModeLine',1200,469,40,3,'#2B7BFF',1)
+# 驾驶模式名：底栏最右边，在竖分隔线（DIVR）和底栏右端（1256）的正中；ext.c 里横线的中心也写着 1193
+text(None,'ModeText','标准',1193,BB,20,70,'center',color='#4D93FF'); box(None,'ModeLine',1173,464,40,3,'#2B7BFF',1)
 # 警示灯
 L1=['LowBeam','SideMarker','HighBeam','FrontFog','RearFog','SeatBelt','SeatBelt2','DoorOpen']
 R1=['AVHWork','AVHFault','EPBWork','EPBFault','BrakeSystem','EPSFault','TirePressure','AirBag','ESCWork','ESCOff','EDR']

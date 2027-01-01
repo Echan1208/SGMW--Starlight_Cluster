@@ -1,0 +1,58 @@
+{
+"BatSoc_dat": {
+"text": "78"
+},
+"BatRange_dat": {
+"text": "386"
+},
+"BatSoc_bar": {
+"value": 78
+},
+"ODO_data": {
+"text": "21560"
+},
+"Trip_data": {
+"text": "68.4"
+},
+"TirePressure_LFdata": {
+"text": "245"
+},
+"TireTemp_LFdata": {
+"text": "31"
+},
+"TirePressure_LRdata": {
+"text": "242"
+},
+"TireTemp_LRdata": {
+"text": "30"
+},
+"TirePressure_RFdata": {
+"text": "246"
+},
+"TireTemp_RFdata": {
+"text": "31"
+},
+"TirePressure_RRdata": {
+"text": "243"
+},
+"TireTemp_RRdata": {
+"text": "29"
+},
+"h": {
+"BatRange_dat": {
+"text": "112"
+},
+"Page3_AvgEngConsp_Dat": {
+"text": "5.2"
+},
+"Page3_AvgEngConsp_BatDat": {
+"text": "14.3"
+},
+"Page3_AvgEngConsp_FuelDat": {
+"text": "4.6"
+},
+"Power_data": {
+"text": "26"
+}
+}
+}

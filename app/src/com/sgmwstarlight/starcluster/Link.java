@@ -19,7 +19,9 @@ final class Link implements Proto.Sink {
     }
 
     /** 仪表每 30 毫秒最多处理 4 条命令（第 2 版 6 条）、最多排 16 条，所以每 50 毫秒只发 4 条 */
-    private static final int BURST = 4, GAP_MS = 50;
+    private static final int BURST = 4, GAP_MS = 50, SLOW_MS = 200;
+    /** 仪表来不及处理、丢了命令时放慢 */
+    private volatile int pace = GAP_MS;
 
     private final int[] ports;
     private final Events events;
@@ -80,6 +82,8 @@ final class Link implements Proto.Sink {
     }
     void overlay(boolean on) { synchronized (lock) { overlay = on; lock.notifyAll(); } }
     void cancel(String key) { synchronized (lock) { commands.remove(key); } }
+    /** 仪表开着画面还丢了命令：发得太快了 */
+    void slower() { pace = Math.min(SLOW_MS, pace * 2); }
     int pending() { synchronized (lock) { return commands.size(); } }
 
     /** 投一张图；上一张还没发完时直接换成最新的 */
@@ -184,7 +188,7 @@ final class Link implements Proto.Sink {
                     picturesSent++;
                 }
                 out.flush();
-                if (n > 0) Thread.sleep(GAP_MS);
+                if (n > 0) Thread.sleep(pace);
             }
         } catch (IOException | InterruptedException ignored) {
         } finally { drop(s); }

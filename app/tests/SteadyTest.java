@@ -19,7 +19,7 @@ public class SteadyTest {
         int feature = 4, received = 100, behind, failed, dropped = 6, page, stall = 170, live = 1; boolean night = true;
         Rig(int port) throws Exception {
             this.port = port;
-            Layout l = Layout.parse(new String(Files.readAllBytes(Paths.get(assets, "layout.tsv")), StandardCharsets.UTF_8)); l.parseScenes(new String(Files.readAllBytes(Paths.get(assets, "scenes.tsv")), StandardCharsets.UTF_8));
+            Layout l = Shelf.load(assets);
             t = new Tuner(l, new Texts(Files.readAllBytes(Paths.get(assets, "glyphs.bin"))), port);
             t.setTime("11:01"); song(true); drive(450); t.link.start(); connect(); beat(3); quiet();
         }

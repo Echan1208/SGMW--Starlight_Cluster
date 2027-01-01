@@ -42,6 +42,8 @@ public final class ClusterService extends Service {
         music = m; navi = n; range = r;
         m.start(); n.start(); r.start();
         running = true;
+        Hub.note(this, "开始等仪表");
+        Hub.get(this).linked = () -> Hub.note(this, "仪表连上");
         Hub.get(this).listener.run();
     }
     private void time() { Hub.get(this).setTime(new SimpleDateFormat(DateFormat.is24HourFormat(this) ? "HH:mm" : "h:mm", Locale.US).format(new Date())); }

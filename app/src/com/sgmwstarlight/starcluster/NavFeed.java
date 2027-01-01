@@ -7,6 +7,7 @@ import android.content.Intent;
 import android.content.IntentFilter;
 import android.content.ServiceConnection;
 import android.content.pm.PackageManager;
+import android.content.pm.ResolveInfo;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Environment;
@@ -21,16 +22,24 @@ import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.text.SimpleDateFormat;
+import java.util.Arrays;
 import java.util.Date;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
+import java.util.TreeSet;
 
-/** 每秒向原厂高德地图问一次导航信息；没有这个接口的老车机（安卓 9）和高德地图车机版，改为旁听它们的导航广播。只读，不控制导航。 */
+/** 每秒向原厂高德地图问一次导航信息；没有这个接口的老车机（安卓 9）和高德地图车机版，改为听它们的导航广播；第三方的高德地图不出声时，再主动问它一次。只读，不控制导航。 */
 final class NavFeed implements ServiceConnection {
     private static final String TAG = "StarCluster", MAP = "com.sgmw.navi", BASE = "com.sgmw.navi.external.";
     /** 会发导航广播的地图：高德地图车机版，和安卓 9 车机的两种原厂地图 */
     private static final String[] CAR_MAPS = {"com.autonavi.amapauto", "com.autonavi.amapClone", "com.desaysv.psmap", "com.sgmw.psmap"};
+    /** 向高德地图要信息用的广播 */
+    private static final String ASK = "AUTONAVI_STANDARD_BROADCAST_RECV";
+    /** 正常导航时每秒都有新消息；停这么久就当它不出声了 */
+    private static final long QUIET_MS = 2500, STALE_MS = 6000;
     private static final int GET_NAVI_INFO = 2, IS_NAVIGATING = 4, GET_INFO = 6, IS_FOREGROUND = 11;
     private static final long EVERY_MS = 1000, IDLE_MS = 2000, BIND_AGAIN_MS = 15000;
     private static final int GIVE_UP = 3;
@@ -49,6 +58,9 @@ final class NavFeed implements ServiceConnection {
     /** 原厂地图给的数据按安卓 13 的格式打包，以前的系统读不了 */
     private static final boolean READABLE = Build.VERSION.SDK_INT >= 33;
     private final NavCast cast = new NavCast();
+    private final NavAsk ask = new NavAsk();
+    private String mark = "";
+    private volatile int askedTimes;
     private final BroadcastReceiver ears = new BroadcastReceiver() {
         @Override public void onReceive(Context c, Intent i) {
             try { Bundle b = i.getExtras(); if (b == null) return; Map<String, Object> m = new LinkedHashMap<>(); for (String k : b.keySet()) m.put(k, b.get(k)); cast.take(m, now()); }
@@ -87,6 +99,7 @@ final class NavFeed implements ServiceConnection {
             if (++failures == GIVE_UP) { Log.w(TAG, "navi", e); off(); }
             if (e instanceof RemoteException) unbind();
         }
+        try { wonder(moving); } catch (RuntimeException e) { Log.w(TAG, "navi ask", e); }
         if (!stopped) work.postDelayed(this::tick, moving ? EVERY_MS : IDLE_MS);
     }
     /** 返回是否正在导航 */
@@ -120,6 +133,7 @@ final class NavFeed implements ServiceConnection {
             state = "未开启导航"; off(); return false;
         }
         if (!READABLE) { state = "当前系统不支持读取原厂地图"; off(); return false; }
+        if (heard) { heard = false; track.clear(); }  // 刚才显示的是广播里的，现在换成原厂地图
         boolean front = foreground();
         r = ask(info, "INaviInfo", GET_INFO);
         NavParcel p;
@@ -139,17 +153,63 @@ final class NavFeed implements ServiceConnection {
     /** 广播里有没有正在进行的导航，有就显示出来 */
     private boolean heard() {
         Nav n = cast.nav(now());
-        if (n != null) { show(n); limits = n.limit > 0 ? n.limit + " km/h" : "暂无数据"; heard = true; return true; }
+        if (n != null) {
+            long t = now(), age = cast.age(t);
+            Proto.Receipt seen = tuner.link.receipt;
+            String m = cast.mark();
+            Nav guess = track.next(n, m, m.equals(mark), seen == null ? -1 : seen.speed, t);   // 地图不出声时按车速往前推算
+            mark = m;
+            if (age > STALE_MS) n = guess;
+            show(n);
+            limits = n.limit > 0 ? n.limit + " km/h" : "暂无数据";
+            heard = true;
+            return true;
+        }
         if (heard) { heard = false; state = "未开启导航"; off(); }
         return false;
     }
-    private boolean anyMap() { for (String m : CAR_MAPS) if (installed(context, m)) return true; return false; }
+    private boolean anyMap() { for (String m : CAR_MAPS) if (installed(context, m)) return true; return !amaps().isEmpty(); }
+
+    // ---- 主动问高德地图 ----
+    /** 车机上装的第三方高德地图，改过包名的也算：能收这种请求的就是。原厂地图自己会说，不用问 */
+    private Set<String> amaps() {
+        Set<String> all = new TreeSet<>();
+        PackageManager q = context.getPackageManager();
+        for (ResolveInfo i : q.queryBroadcastReceivers(new Intent(ASK), 0)) if (i.activityInfo != null) all.add(i.activityInfo.packageName);
+        for (String m : CAR_MAPS) if (installed(context, m)) all.add(m);
+        all.removeIf(m -> m.startsWith("com.sgmw") || m.startsWith("com.desaysv"));
+        return all;
+    }
+    private void wonder(boolean moving) {
+        long t = now();
+        boolean old = moving && heard && cast.boxed();
+        if (!tuner.link.five() || moving && !heard || old && cast.age(t) < STALE_MS) return;       // 原厂地图正在导航
+        Proto.Receipt r = tuner.link.receipt;
+        boolean map = r != null && r.page == 4;
+        if (!ask.due(moving && cast.age(t) < QUIET_MS, moving && !old, map, cast.awake(t), t)) return;     // 原厂地图停了：可能换用高德了，照常去问
+        put(ask.look());
+    }
+    /** 没有回答也不要紧：不出声的地图不会因此有任何动作 */
+    private void put(boolean look) {
+        Set<String> to = amaps();
+        if (to.isEmpty()) return;
+        cast.asked(now());
+        askedTimes++;
+        for (String m : to) {
+            if (look) context.sendBroadcast(new Intent(ASK).setPackage(m).putExtra("KEY_TYPE", NavAsk.LOOK));
+            context.sendBroadcast(new Intent(ASK).setPackage(m).putExtra("KEY_TYPE", NavAsk.GUIDE));
+        }
+    }
+    /** 车主点“导航诊断”时立刻问一次 */
+    void askNow() { Handler w = work; if (w != null) w.post(() -> { if (!stopped) put(true); }); }
+
     /** 车机上装了哪些地图、收到过什么广播。拍照发给作者就能看出为什么没有导航信息 */
     String report() {
         StringBuilder b = new StringBuilder("安卓 " + Build.VERSION.RELEASE + "，车型 " + Hub.model(context));
         PackageManager q = context.getPackageManager();
-        String[] all = java.util.Arrays.copyOf(CAR_MAPS, CAR_MAPS.length + 1);
-        all[CAR_MAPS.length] = MAP;
+        Set<String> amaps = amaps(), all = new LinkedHashSet<>(Arrays.asList(CAR_MAPS));
+        all.addAll(amaps);
+        all.add(MAP);
         for (String m : all) {
             try {
                 String v = q.getPackageInfo(m, 0).versionName;
@@ -157,7 +217,7 @@ final class NavFeed implements ServiceConnection {
                 try { b.append(q.getServiceInfo(new ComponentName(m, "com.sgmw.navigation.NavigationAidlService"), 0).exported ? "，有桌面接口" : "，桌面接口不开放"); } catch (PackageManager.NameNotFoundException ignored) {}
             } catch (PackageManager.NameNotFoundException ignored) {}
         }
-        return b.append("\n当前状态：").append(state).append("\n\n").append(cast.report()).toString();
+        return b.append("\n当前状态：").append(state).append("\n向高德地图请求过 ").append(askedTimes).append(" 次").append(MusicListener.maps(amaps)).append("\n\n").append(cast.report(now())).toString();
     }
     private void show(Nav n) {
         state = "导航中，剩余 " + String.join(" ", Nav.metres(n.remain));

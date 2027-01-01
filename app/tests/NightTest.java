@@ -10,7 +10,7 @@ public class NightTest {
     static String read(String dir, String f) throws IOException { return new String(Files.readAllBytes(Paths.get(dir, f)), StandardCharsets.UTF_8); }
     public static void main(String[] a) throws Exception {
         int port = Integer.parseInt(a[5]);
-        Layout l = Layout.parse(read(a[3], "layout.tsv")); l.parseScenes(read(a[3], "scenes.tsv")); l.parseAdas(read(a[3], "adas.tsv"));
+        Layout l = Shelf.load(a[3]);
         List<String> k = Arrays.asList(a[6].split(",")); Layout.Item v = l.byName.get("Speed_dat");
         for (String c : k) if (c.startsWith("#")) l.setColor(v, c);
         if (k.contains("moved")) l.setRect(v, 470, 70, 320, 184);

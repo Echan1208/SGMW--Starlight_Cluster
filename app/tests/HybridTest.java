@@ -5,7 +5,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.*;
 import java.util.*;
 
-/** 混动车：回执认出车型，油量和混动电能页的元素能调，连着真正的仪表程序跑一遍。参数：模拟器 程序 布局 assets目录 输出.json 端口 车型(hy|ev|广播) */
+/** 混动车：回执认出车型，油量和混动电能页的元素能调，连着真正的仪表程序跑一遍。新旧两代固件都要跑。参数：模拟器 程序 布局 assets目录 输出.json 端口 车型(hy|ev|广播) [old：第 13 版及以前的固件] */
 public class HybridTest {
     static int bad;
     static void check(String t, boolean ok, Object d) { if (!ok) bad++; System.out.println((ok ? "通过  " : "失败  ") + t + "  " + d); }
@@ -31,23 +31,31 @@ public class HybridTest {
     public static void main(String[] a) throws Exception {
         String kind = a[6];
         if (kind.equals("广播")) { cast(); System.out.println(bad == 0 ? "全部通过" : bad + " 项失败"); System.exit(bad); }
-        boolean hy = kind.equals("hy"); int port = Integer.parseInt(a[5]);
-        Layout l = Layout.parse(new String(Files.readAllBytes(Paths.get(a[3], "layout.tsv")), StandardCharsets.UTF_8)); l.parseScenes(new String(Files.readAllBytes(Paths.get(a[3], "scenes.tsv")), StandardCharsets.UTF_8));
+        boolean hy = kind.equals("hy"), low = a.length < 8; int port = Integer.parseInt(a[5]);
+        Layout l = Shelf.load(a[3]);
         // ---- 只测画面数据：每种车每页都有，左边每一项都能在它的页里看到或属于平时不显示的提示 ----
-        for (boolean h : new boolean[]{false, true}) {
-            l.hybrid = h; List<String> lost = new ArrayList<>();
+        for (boolean b : new boolean[]{true, false}) for (boolean h : new boolean[]{false, true}) {
+            l.setBottom(b); l.hybrid = h; List<String> lost = new ArrayList<>();
             for (String g : Layout.GROUPS.keySet()) {
-                if (!Layout.fits(g, h) || Layout.sectionOf(g).equals("提示与警告") || g.startsWith("未")) continue;
+                if (!l.fits(g) || Layout.sectionOf(g).equals("提示与警告") || g.startsWith("未")) continue;
                 for (String t : new String[]{"n", "d"}) { Map<Layout.Item, Layout.Row> m = l.scenes.get(Layout.SECTIONS.get(Layout.sectionOf(g)) + t + (h ? "h" : "")); boolean any = false; for (Layout.Item i : l.group(g)) any |= m != null && m.containsKey(i); if (!any) lost.add(g + t); }
             }
-            check((h ? "混动" : "纯电") + "：列表里每一项在预览里都有", lost.isEmpty(), lost);
+            check((b ? "新布局 " : "旧布局 ") + (h ? "混动" : "纯电") + "：列表里每一项在预览里都有", lost.isEmpty(), lost);
         }
-        check("两种车的列表不同", Layout.fits("油量与续航", true) && !Layout.fits("油量与续航", false) && Layout.fits("电压", false) && !Layout.fits("电压", true) && Layout.fits("车速", true) && Layout.fits("车速", false), "");
+        for (boolean b : new boolean[]{true, false}) {
+            l.setBottom(b); l.hybrid = true; boolean m1 = l.fits("油量与续航") && !l.fits("电压") && l.fits("车速") && l.fits("能量流图") == b && l.fits("能耗与里程") == b && l.fits("总续航") == !b;
+            l.hybrid = false; boolean m2 = !l.fits("油量与续航") && l.fits("电压") && l.fits("车速") && !l.fits("能量流图") && !l.fits("能耗与里程") && !l.fits("总续航");
+            check((b ? "新" : "旧") + "布局：两种车的列表不同", m1 && m2, "");
+        }
+        l.setBottom(low);
         l.hybrid = !hy;                                        // 故意先记成另一种车
         int[] times = new int[1];
         String[] pick = hy ? new String[]{"FuelOilRange_dat", "FuelOil_ICON", "Page3_AvgEngConsp_BatDat", "DriveMode_PHEV"} : new String[]{"BatRange_dat", "BatterySoc_ICON", "Voltage_data", "DriveMode_EV"};
         Layout.Item m = l.byName.get(pick[0]), hide = l.byName.get(pick[1]), cell = l.byName.get(pick[2]), glow = l.byName.get(pick[3]);
         l.setRect(m, m.x + 7, m.y + 3, m.w, m.h); l.setShown(hide, false); l.setColor(cell, "#FFC400"); l.setAlpha(glow, 100);
+        Layout.Item soc = l.byName.get("BatSoc_dat"), flow = l.byName.get("MiFlow"), sheet = l.byName.get("MiHevT");
+        if (low) { l.scaleText(soc, 34); if (hy) { l.setShown(flow, false); l.setRect(sheet, sheet.x - 20, sheet.y + 5, sheet.w, sheet.h); } }
+        l.setBottom(!low); l.restore("");                      // 故意先记成另一代固件，那一套没有调整
         Tuner t = new Tuner(l, new Texts(Files.readAllBytes(Paths.get(a[3], "glyphs.bin"))), port); t.kind = () -> times[0]++; t.setTime("21:07"); t.link.start();
         Process p = new ProcessBuilder(a[0], a[1], a[2]).redirectErrorStream(true).redirectOutput(new File(a[4] + ".log")).start(); PrintStream in = new PrintStream(p.getOutputStream(), true);
         in.print("boot\ninit\ndata 0 0x" + (hy ? 100 : 0) + "\ncar 0 P N 0 0 0 " + (hy ? 6 : 3) + " 1\nhooktick 30\nlive " + port + " 12 33\ndump " + a[4] + "\n"); in.close();
@@ -66,6 +74,8 @@ public class HybridTest {
         check("隐藏生效", field(d, pick[1], "visible").matches("0|false"), field(d, pick[1], "visible"));
         check("调淡生效", field(d, pick[3], "opacity").equals("100"), field(d, pick[3], "opacity"));
         check("改色生效", java.util.regex.Pattern.compile("\"name\":\"" + pick[2] + "\".{0,400}?FFC400", java.util.regex.Pattern.DOTALL).matcher(d).find(), pick[2]);
+        check("认对了新旧布局，调整还在", l.bottom == low && r != null && r.feature >= 14 == low && l.rect(m)[0] == m.x + 7, l.bottom + " " + (r == null ? "" : r.feature));
+        if (low && hy) check("能量流图能整块藏起来，能耗底图能挪", field(d, "MiFlow", "visible").matches("0|false") && field(d, "MiHevT", "x").equals("" + (sheet.x - 20)), field(d, "MiFlow", "visible") + " " + field(d, "MiHevT", "x"));
         check("仪表程序没出错", !log.contains("FAULT"), "");
         System.out.println(bad == 0 ? "全部通过" : bad + " 项失败"); System.exit(bad);
     }

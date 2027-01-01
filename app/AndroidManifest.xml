@@ -1,5 +1,5 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="com.sgmwstarlight.starcluster" android:versionCode="20" android:versionName="0.1.3">
+    package="com.sgmwstarlight.starcluster" android:versionCode="23" android:versionName="0.1.6">
     <uses-sdk android:minSdkVersion="27" android:targetSdkVersion="25" />
     <!-- 在车内网络上等仪表连进来（10004/10005）；音乐 App 只给封面网址时下载封面 -->
     <uses-permission android:name="android.permission.INTERNET"/>
@@ -16,14 +16,30 @@
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
         </activity>
-        <receiver android:name=".Boot" android:exported="false">
+        <!-- 车机厂家自己发的开机广播不一定来自系统，所以允许外部发来；收到后只会连接仪表，不读里面的内容 -->
+        <receiver android:name=".Boot" android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED"/>
                 <action android:name="android.intent.action.QUICKBOOT_POWERON"/>
                 <action android:name="android.intent.action.ACTION_BOOT_HU"/>
+                <action android:name="android.intent.action.ACTION_BOOT_IPO"/>
                 <action android:name="android.intent.action.MY_PACKAGE_REPLACED"/>
             </intent-filter>
         </receiver>
+        <!-- 有的车机不给开机广播，下面几样开机前后多半也会有 -->
+        <receiver android:name=".Nudge" android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.USER_PRESENT"/>
+                <action android:name="android.intent.action.TIME_SET"/>
+                <action android:name="android.intent.action.ACTION_POWER_CONNECTED"/>
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.MEDIA_MOUNTED"/>
+                <data android:scheme="file"/>
+            </intent-filter>
+        </receiver>
+        <!-- 每 15 分钟看一眼，没在运行就拉起来；重启后系统会接着安排 -->
+        <service android:name=".Watch" android:exported="false" android:permission="android.permission.BIND_JOB_SERVICE"/>
         <service android:name=".ClusterService" android:exported="false" android:stopWithTask="false"/>
         <!-- 识别正在播放的音乐要有“通知使用权”；只读音乐 App 的播放通知 -->
         <service android:name=".MusicListener" android:exported="true" android:label="仪表调试" android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">

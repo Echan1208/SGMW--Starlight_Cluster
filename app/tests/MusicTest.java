@@ -33,7 +33,7 @@ public class MusicTest {
     public static void main(String[] v) throws Exception {
         String d = v[0] + "/";
         Context x = new Context();
-        Tuner t = new Tuner(Layout.parse(new String(Files.readAllBytes(new File(d + "layout.tsv").toPath()), StandardCharsets.UTF_8)), new Texts(Files.readAllBytes(new File(d + "glyphs.bin").toPath())), 39990);
+        Tuner t = new Tuner(Shelf.load(d), new Texts(Files.readAllBytes(new File(d + "glyphs.bin").toPath())), 39990);
         MediaSessionManager s = x.getSystemService(MediaSessionManager.class);
         x.getPackageManager().labels.put("com.apple.android.music", "Apple Music");
         x.getPackageManager().labels.put("com.netease.cloudmusic.iot", "网易云音乐");

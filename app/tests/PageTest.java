@@ -12,7 +12,7 @@ public class PageTest {
 
     public static void main(String[] a) throws Exception {
         int port = Integer.parseInt(a[5]); String c = a[6];
-        Layout l = Layout.parse(new String(Files.readAllBytes(Paths.get(a[3], "layout.tsv")), StandardCharsets.UTF_8)); l.parseScenes(new String(Files.readAllBytes(Paths.get(a[3], "scenes.tsv")), StandardCharsets.UTF_8));
+        Layout l = Shelf.load(a[3]);
         Tuner t = new Tuner(l, new Texts(Files.readAllBytes(Paths.get(a[3], "glyphs.bin"))), port);
         List<Integer> saved = Collections.synchronizedList(new ArrayList<>()), seen = new ArrayList<>();
         t.lastPage = c.equals("home") ? -1 : 3; t.pageKept = () -> saved.add(t.lastPage); t.setTime("08:00"); t.link.start();

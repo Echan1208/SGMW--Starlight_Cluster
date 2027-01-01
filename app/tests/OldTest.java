@@ -7,7 +7,7 @@ import java.nio.file.*;
 /** 新 App 连第 1 版主题固件：只发车速和时间，不发它不认识的。参数：模拟器 第1版程序 第1版布局 assets目录 输出.json 端口 */
 public class OldTest {
     public static void main(String[] a) throws Exception {
-        int port = Integer.parseInt(a[5]); Layout l = Layout.parse(new String(Files.readAllBytes(Paths.get(a[3], "layout.tsv")), StandardCharsets.UTF_8)); l.parseScenes(new String(Files.readAllBytes(Paths.get(a[3], "scenes.tsv")), StandardCharsets.UTF_8));
+        int port = Integer.parseInt(a[5]); Layout l = Shelf.load(a[3]);
         l.setColor(l.byName.get("Trip_text"), "#FF8800");
         Tuner t = new Tuner(l, new Texts(Files.readAllBytes(Paths.get(a[3], "glyphs.bin"))), port); t.setTime("21:07"); t.setMusic(true, "歌", "手", new byte[]{1}); Nav n = new Nav(); n.remain = 900; t.setNav(n, "18:05"); t.link.start();
         Process p = new ProcessBuilder(a[0], a[1], a[2]).redirectErrorStream(true).redirectOutput(new File(a[4] + ".log")).start(); PrintStream in = new PrintStream(p.getOutputStream(), true); in.print("boot\ninit\ng 2207dd60 1\nhooktick 30\nlive " + port + " 10 33\ndump " + a[4] + "\n"); in.close();

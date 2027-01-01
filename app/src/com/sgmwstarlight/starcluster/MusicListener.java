@@ -12,7 +12,7 @@ import android.os.Bundle;
 import android.service.notification.NotificationListenerService;
 import android.service.notification.StatusBarNotification;
 
-/** 系统只让有“通知使用权”的 App 看到别的 App 在放什么。这里只看音乐 App 的播放通知：歌曲信息缺歌名或封面时用它补，别的通知不读。 */
+/** 系统只让有“通知使用权”的 App 看到别的 App 在放什么。这里只看音乐 App 的播放通知：歌曲信息缺歌名或封面时用它补。车主点“导航诊断”时，另外看一眼地图 App 的通知。别的通知不读。 */
 public final class MusicListener extends NotificationListenerService {
     private static volatile MusicListener now;
 
@@ -22,10 +22,28 @@ public final class MusicListener extends NotificationListenerService {
     static boolean connected() { return now != null; }
     static void reconnect(Context c) { try { requestRebind(name(c)); } catch (RuntimeException ignored) {} }
 
+    /** 有“通知使用权”时，开机、App 被清理后台停掉之后，系统都会自己来连这个服务：趁机把仪表也连上 */
+    @Override public void onCreate() { super.onCreate(); Hub.wake(this, "通知服务", false); }
     @Override public void onListenerConnected() { now = this; MusicFeed m = ClusterService.music; if (m != null) m.open(); }
     @Override public void onListenerDisconnected() { now = null; MusicFeed m = ClusterService.music; if (m != null) m.again(); }
     @Override public void onDestroy() { now = null; super.onDestroy(); }
 
+    /** 地图 App 正显示着的通知，写进“导航诊断” */
+    static String maps(java.util.Set<String> pkgs) {
+        MusicListener s = now;
+        if (s == null || pkgs.isEmpty()) return "";
+        StringBuilder o = new StringBuilder();
+        try {
+            StatusBarNotification[] all = s.getActiveNotifications();
+            if (all != null) for (StatusBarNotification b : all) {
+                if (b == null || !pkgs.contains(b.getPackageName()) || b.getNotification() == null || b.getNotification().extras == null) continue;
+                Bundle e = b.getNotification().extras;
+                String t = e.getCharSequence(Notification.EXTRA_TITLE) + "｜" + e.getCharSequence(Notification.EXTRA_TEXT);
+                o.append("\n地图通知：").append(t.length() > 120 ? t.substring(0, 120) : t);
+            }
+        } catch (RuntimeException e) { return ""; }
+        return o.length() == 0 ? "\n地图通知：无" : o.toString();
+    }
     private static Notification find(String pkg) {
         MusicListener s = now;
         if (s == null) return null;

@@ -16,7 +16,7 @@ LOG=[]; PATCH=set()
 movw=lambda rd,v:0xe3000000|(v>>12<<16)|rd<<12|v&0xfff
 def br(cond,link,a,t): return cond<<28|(0xb if link else 0xa)<<24|((t-a-8)>>2)&0xffffff
 # ---- 附加代码 ----
-CODE,DATA,STATE,LIMIT=0x20297000,0x20295800,0x20296600,0x2029d000     # 0x20295100 到 0x203c0000 之间程序不用；V2.76 的程序也占到 0x20296600
+CODE,DATA,STATE,LIMIT=0x20297000,0x20295800,0x20296600,0x2029f000     # 0x20295100 到 0x203c0000 之间程序不用；V2.76 的程序也占到 0x20296600
 obj=W+'/ext.o'; subprocess.run(['clang','--target=armv7a-none-eabi','-marm','-march=armv7-a','-mfloat-abi=softfp','-mfpu=vfpv3-d16','-mno-unaligned-access','-mno-implicit-float','-Os','-ffreestanding','-fno-pic','-fno-stack-protector','-fno-unwind-tables','-fno-asynchronous-unwind-tables','-fno-builtin','-fno-jump-tables','-fno-merge-all-constants','-w','-DADAS=%d'%ADAS,'-c',HERE+'/工具/ext.c','-o',obj],check=True)
 o=open(obj,'rb').read(); shoff,=struct.unpack('<I',o[0x20:0x24]); shn,shs=struct.unpack('<HH',o[0x30:0x34])
 SH=[struct.unpack('<10I',o[shoff+40*i:shoff+40*i+40]) for i in range(shn)]; nm=lambda t,i:o[SH[t][4]+i:o.index(b'\0',SH[t][4]+i)].decode()
@@ -51,7 +51,7 @@ put(0x2019bf40,br(14,1,0x2019bf40,0x20189278),br(14,1,0x2019bf40,E('page_init'))
 put(0x2028731c,0x1a000000,0xea000000,'作者每次刷新都按 3 页规则改页面显示：停用，改由 mi_tick 管理')
 put(0x20198eb8,br(14,1,0x20198eb8,0x2019106c),br(14,1,0x20198eb8,E('reopen')),'行车页重新打开：重新认元素')
 put(0x2028466c,0xe300320c,movw(3,lo16(E('page_update'))),'切页：换成 5 页的流程'); put(0x20284674,0xe3423019,movw(3,E('page_update')>>16)|0x400000,'切页')
-for a in (0x20167864,0x20198fa8): put(a,br(14,1,a,0x20194a9c),0xe3a00000,'混动能量流图：不再显示，藏着的动画也不让它转')
+for a in (0x20167864,0x20198fa8): put(a,br(14,1,a,0x20194a9c),br(14,1,a,E('flow_gate')),'混动能量流图：看得见时才更新，看不见时动画停掉')
 put(0x2028b858,br(8,0,0x2028b858,0x2028ca0c),br(8,0,0x2028b858,E('rx_stub')),'网络消息：认识 0x4D 调试命令')
 put(0x20286bd8,0xe3510032,br(14,0,0x20286bd8,E('gate_stub')),'图片最小间隔 50 -> 可调，默认 10')
 for a in (0x202844e0,0x20284534,0x202845f8): put(a,br(14,1,a,0x2028b020),br(14,1,a,E('stat_entry')),'状态消息：补一条调试回执')
@@ -88,6 +88,11 @@ NOP=0xe1a00000
 put(0x202862f0,br(0,0,0x202862f0,0x202863e8),br(14,0,0x202862f0,0x202863e8),'作者的代码开机就把路面图挪到 (24,86)（按他自己的画面排的）：停用，路面留在布局里的位置')
 put(0x2028c478,0xe5cb00b2,NOP,'别的 App 发来的“图层顺序”：不采用（会把路面和车模从原来的分组里拆出来）'); put(0x2028c5c8,0xe5cb00cf,NOP,'别的 App 发来的文字颜色：不采用（白天会把车速改成白底白字）'); put(0x2028be04,0xe5cb0053,NOP,'别的 App 发来的“仪表盘表盘”：不采用（会把车速数字藏起来）')
 put(0x202842c4,movw(0,10000),movw(0,2000),'连车机：每次最多等 2 秒（原来 10 秒，车里没有的备用地址会白等一分钟）；连上以后由 stat_entry 改回 10 秒'); put(0x202844c0,movw(0,3000),movw(0,1000),'连不上时歇 1 秒再试（原来 3 秒）')
+# 原厂在电量变化时把“%”改回和数字一样的亮色：换成和旁边 km、油量的 % 一样的灰色（低电量变红不动）
+sa=lambda s:CODE+text.index(s+b'\0')
+for a,s,off in ((0x2018f738,b'#9FA1A3',0xa50),(0x2018f758,b'#6E7072',0xa30)):
+    y='电量的 % 用灰色'; put(a,w(a),movw(2,lo16(sa(s))),y); assert w(a+4)==0xe59f1000|off and w(a+12)>>24==0xeb; r0=w(a+8)
+    put(a+4,w(a+4),movw(2,sa(s)>>16)|0x400000,y); put(a+8,r0,0xe59f1000|off-4,y); put(a+12,br(14,1,a+12,0x20159328),r0,y); put(a+16,w(a+16),br(14,1,a+16,0x20159328),y); put(a+20,br(0,0,a+20,0x2018f778),br(14,0,a+20,0x2018f778),y)
 def text_(a,old,new,why):
     i=a-BASE; assert app[i:i+len(old)+1]==old+b'\0',why; app[i:i+len(old)]=new; PATCH.update((a+k)&~3 for k in range(len(old)) if old[k]!=new[k]); LOG.append('%08x  %s -> %s  %s'%(a,old.decode(),new.decode(),why))
 text_(0x2027f6cc,b'#DAE2E6',b'#FFFFFF','夜间文字颜色'); text_(0x20291751,b'ic_V2.71/F510C',b'ic_V2.71/F510M','版本标记（M = 小米主题）')

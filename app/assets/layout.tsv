@@ -1,185 +1,109 @@
 -1	driving_page	window	0	0	0	0	1	255			18	default	#000000	center	0	0	0
 0	DrivingBg	image	0	0	1280	480	1	255		Bg_1	18	default	#444444	center	0	0	5
-0	BgDrivingAdorn_L	image	56	26	388	454	1	255		BgDrivingAdorn_L1	18	default	#444444	center	0	0	0
-0	BgDrivingAdorn_R	image	836	26	388	454	1	255		BgDrivingAdorn_R1	18	default	#444444	center	0	0	0
-0	BgDrivingAdorn_B	image	0	400	1280	76	1	255		BgDrivingAdorn_B1	18	default	#444444	center	0	0	0
+0	BgDrivingAdorn_L	image	1280	0	16	16	1	255		BgDrivingAdorn_L1	18	default	#444444	center	0	0	0
+0	BgDrivingAdorn_R	image	1280	0	16	16	1	255		BgDrivingAdorn_R1	18	default	#444444	center	0	0	0
+0	BgDrivingAdorn_B	image	1280	0	16	16	1	255		BgDrivingAdorn_B1	18	default	#444444	center	0	0	0
 0	Bg_MaskAlarm	image	0	0	1280	60	0	255			18	default	#444444	center	0	0	0
-0	ICON_EVorHEV	label	600	55	80	26	0	255	HEV		22	default	#06CC06	center	0	0	0
 0	DriveModeView_EV	view	0	0	1280	480	0	255			18	default	#444444	center	0	0	0
-7	DriveMode_EV	image	200	238	880	190	1	255		DriveModeBg_Std_EV1	18	default	#444444	center	0	0	0
+6	DriveMode_EV	image	200	238	880	190	1	255		DriveModeBg_Std_EV1	18	default	#444444	center	0	0	0
 0	DriveModeView_PHEV	view	0	0	1280	480	0	255			18	default	#444444	center	0	0	0
-9	FuelOil_ICON	image	28	52	18	14	1	255			18	default	#444444	center	0	0	0
-9	FuelOil_bar	progress_bar	28	70	78	8	1	255			18	default	#000000	center	0	0	0
-9	FuelOilRange_dat	label	45	50	40	22	1	255	0		18	Montserrat_Semi_Bold	#080D11	right	0	0	0
-9	FuelOilRange_unit	label	87	52	26	19	1	255	km		15	Montserrat_Medium	#080D11	left	0	0	0
-9	DriveMode_PHEV	image	200	238	880	190	1	255			18	default	#444444	center	0	0	0
+8	DriveMode_PHEV	image	200	238	880	190	1	255		DriveModeBg_Std_HPEV1	18	default	#444444	center	0	0	0
 0	MiBoost	view	0	0	1280	480	0	255			18	default	#444444	center	0	0	0
-15	MiWaveL0	image	90	62	250	366	1	255		MiWaveL	18	default	#444444	center	0	0	0
-15	MiWaveR0	image	940	62	250	366	1	255		MiWaveR	18	default	#444444	center	0	0	0
-15	MiWaveL1	image	90	62	250	366	1	255		MiWaveL	18	default	#444444	center	0	0	0
-15	MiWaveR1	image	940	62	250	366	1	255		MiWaveR	18	default	#444444	center	0	0	0
-15	MiHoleL	image	0	62	430	366	1	255		MiHoleL1	18	default	#444444	center	0	0	0
-15	MiHoleR	image	850	62	430	366	1	255		MiHoleR1	18	default	#444444	center	0	0	0
+10	MiRing0	image	0	0	1280	500	0	255		MiRing1C	18	default	#444444	center	0	0	0
+10	MiRing1	image	0	0	1280	500	0	255		MiRing1G	18	default	#444444	center	0	0	0
+10	MiRing2	image	0	0	1280	500	0	255			18	default	#444444	center	0	0	0
+10	MiDots	image	0	0	1280	480	1	255		MiDots1	18	default	#444444	center	0	0	0
 0	MiScale	view	0	0	1280	480	1	255			18	default	#444444	center	0	0	0
-22	MiTL00	image	0	0	16	4	1	0		MiTickB1B	18	default	#444444	center	0	0	0
-22	MiTL01	image	0	0	10	4	1	0		MiTickS1A	18	default	#444444	center	0	0	0
-22	MiTL02	image	0	0	10	4	1	0		MiTickS1B	18	default	#444444	center	0	0	0
-22	MiTL03	image	0	0	10	4	1	0		MiTickS1C	18	default	#444444	center	0	0	0
-22	MiTL04	image	0	0	10	4	1	0		MiTickS1D	18	default	#444444	center	0	0	0
-22	MiTL05	image	0	0	16	4	1	0		MiTickB1E	18	default	#444444	center	0	0	0
-22	MiTL06	image	0	0	10	4	1	0		MiTickS1F	18	default	#444444	center	0	0	0
-22	MiTL07	image	0	0	10	4	1	0		MiTickS1G	18	default	#444444	center	0	0	0
-22	MiTL08	image	0	0	10	4	1	0		MiTickS1H	18	default	#444444	center	0	0	0
-22	MiTL09	image	0	0	10	4	1	0		MiTickS1I	18	default	#444444	center	0	0	0
-22	MiTL10	image	0	0	16	4	1	0		MiTickB1J	18	default	#444444	center	0	0	0
-22	MiTL11	image	0	0	10	4	1	0		MiTickS1K	18	default	#444444	center	0	0	0
-22	MiTL12	image	0	0	10	4	1	0		MiTickS1L	18	default	#444444	center	0	0	0
-22	MiTL13	image	0	0	10	4	1	0		MiTickS1M	18	default	#444444	center	0	0	0
-22	MiTL14	image	0	0	10	4	1	0		MiTickS1N	18	default	#444444	center	0	0	0
-22	MiTL15	image	0	0	16	4	1	0		MiTickB1B	18	default	#444444	center	0	0	0
-22	MiTL16	image	0	0	10	4	1	0		MiTickS1C	18	default	#444444	center	0	0	0
-22	MiTL17	image	0	0	10	4	1	0		MiTickS1D	18	default	#444444	center	0	0	0
-22	MiTL18	image	0	0	10	4	1	0		MiTickS1N	18	default	#444444	center	0	0	0
-22	MiTL19	image	0	0	10	4	1	0		MiTickS1M	18	default	#444444	center	0	0	0
-22	MiTL20	image	0	0	16	4	1	0		MiTickB1L	18	default	#444444	center	0	0	0
-22	MiTL21	image	0	0	10	4	1	0		MiTickS1K	18	default	#444444	center	0	0	0
-22	MiTL22	image	0	0	10	4	1	0		MiTickS1J	18	default	#444444	center	0	0	0
-22	MiTL23	image	0	0	10	4	1	0		MiTickS1I	18	default	#444444	center	0	0	0
-22	MiTL24	image	0	0	10	4	1	0		MiTickS1H	18	default	#444444	center	0	0	0
-22	MiTL25	image	0	0	16	4	1	0		MiTickB1G	18	default	#444444	center	0	0	0
-22	MiTL26	image	0	0	10	4	1	0		MiTickS1F	18	default	#444444	center	0	0	0
-22	MiTL27	image	0	0	10	4	1	0		MiTickS1E	18	default	#444444	center	0	0	0
-22	MiTL28	image	0	0	10	4	1	0		MiTickS1D	18	default	#444444	center	0	0	0
-22	MiTL29	image	0	0	10	4	1	0		MiTickS1C	18	default	#444444	center	0	0	0
-22	MiNL0	label	407	234	34	22	1	0	60		18	Montserrat_Medium	#8D939C	center	0	0	0
-22	MiNL1	label	407	234	34	22	1	0	70		18	Montserrat_Medium	#8D939C	center	0	0	0
-22	MiNL2	label	407	234	34	22	1	0	80		18	Montserrat_Medium	#8D939C	center	0	0	0
-22	MiNL3	label	407	234	34	22	1	0	90		18	Montserrat_Medium	#8D939C	center	0	0	0
-22	MiNL4	label	407	234	34	22	1	0	40		18	Montserrat_Medium	#8D939C	center	0	0	0
-22	MiNL5	label	407	234	34	22	1	0	50		18	Montserrat_Medium	#8D939C	center	0	0	0
-22	MiTR00	image	0	0	16	4	1	0		MiTickB1B	18	default	#444444	center	0	0	0
-22	MiTR01	image	0	0	10	4	1	0		MiTickS1A	18	default	#444444	center	0	0	0
-22	MiTR02	image	0	0	10	4	1	0		MiTickS1B	18	default	#444444	center	0	0	0
-22	MiTR03	image	0	0	10	4	1	0		MiTickS1C	18	default	#444444	center	0	0	0
-22	MiTR04	image	0	0	10	4	1	0		MiTickS1D	18	default	#444444	center	0	0	0
-22	MiTR05	image	0	0	16	4	1	0		MiTickB1E	18	default	#444444	center	0	0	0
-22	MiTR06	image	0	0	10	4	1	0		MiTickS1F	18	default	#444444	center	0	0	0
-22	MiTR07	image	0	0	10	4	1	0		MiTickS1G	18	default	#444444	center	0	0	0
-22	MiTR08	image	0	0	10	4	1	0		MiTickS1H	18	default	#444444	center	0	0	0
-22	MiTR09	image	0	0	10	4	1	0		MiTickS1I	18	default	#444444	center	0	0	0
-22	MiTR10	image	0	0	16	4	1	0		MiTickB1J	18	default	#444444	center	0	0	0
-22	MiTR11	image	0	0	10	4	1	0		MiTickS1K	18	default	#444444	center	0	0	0
-22	MiTR12	image	0	0	10	4	1	0		MiTickS1L	18	default	#444444	center	0	0	0
-22	MiTR13	image	0	0	10	4	1	0		MiTickS1M	18	default	#444444	center	0	0	0
-22	MiTR14	image	0	0	10	4	1	0		MiTickS1N	18	default	#444444	center	0	0	0
-22	MiTR15	image	0	0	16	4	1	0		MiTickB1B	18	default	#444444	center	0	0	0
-22	MiTR16	image	0	0	10	4	1	0		MiTickS1C	18	default	#444444	center	0	0	0
-22	MiTR17	image	0	0	10	4	1	0		MiTickS1D	18	default	#444444	center	0	0	0
-22	MiTR18	image	0	0	10	4	1	0		MiTickS1N	18	default	#444444	center	0	0	0
-22	MiTR19	image	0	0	10	4	1	0		MiTickS1M	18	default	#444444	center	0	0	0
-22	MiTR20	image	0	0	16	4	1	0		MiTickB1L	18	default	#444444	center	0	0	0
-22	MiTR21	image	0	0	10	4	1	0		MiTickS1K	18	default	#444444	center	0	0	0
-22	MiTR22	image	0	0	10	4	1	0		MiTickS1J	18	default	#444444	center	0	0	0
-22	MiTR23	image	0	0	10	4	1	0		MiTickS1I	18	default	#444444	center	0	0	0
-22	MiTR24	image	0	0	10	4	1	0		MiTickS1H	18	default	#444444	center	0	0	0
-22	MiTR25	image	0	0	16	4	1	0		MiTickB1G	18	default	#444444	center	0	0	0
-22	MiTR26	image	0	0	10	4	1	0		MiTickS1F	18	default	#444444	center	0	0	0
-22	MiTR27	image	0	0	10	4	1	0		MiTickS1E	18	default	#444444	center	0	0	0
-22	MiTR28	image	0	0	10	4	1	0		MiTickS1D	18	default	#444444	center	0	0	0
-22	MiTR29	image	0	0	10	4	1	0		MiTickS1C	18	default	#444444	center	0	0	0
-22	MiNR0	label	839	234	34	22	1	0	60		18	Montserrat_Medium	#8D939C	center	0	0	0
-22	MiNR1	label	839	234	34	22	1	0	70		18	Montserrat_Medium	#8D939C	center	0	0	0
-22	MiNR2	label	839	234	34	22	1	0	80		18	Montserrat_Medium	#8D939C	center	0	0	0
-22	MiNR3	label	839	234	34	22	1	0	90		18	Montserrat_Medium	#8D939C	center	0	0	0
-22	MiNR4	label	839	234	34	22	1	0	40		18	Montserrat_Medium	#8D939C	center	0	0	0
-22	MiNR5	label	839	234	34	22	1	0	50		18	Montserrat_Medium	#8D939C	center	0	0	0
-22	MiArcL	image	420	109	46	282	1	255		MiArcL1	18	default	#444444	center	0	0	0
-22	MiArcR	image	814	109	46	282	1	255		MiArcR1	18	default	#444444	center	0	0	0
-22	MiLineL	image	420	109	8	282	1	0		MiLine1	18	default	#444444	center	0	0	0
-22	MiLineR	image	852	109	8	282	1	0		MiLine1	18	default	#444444	center	0	0	0
-22	MiMarkL	image	422	248	60	4	1	255		MiMark	18	default	#444444	center	0	0	0
-22	MiMarkR	image	798	248	60	4	1	255		MiMark	18	default	#444444	center	0	0	0
+15	MiStripL	image	424	106	96	288	1	255		MiStripL62_1	18	default	#444444	center	0	0	0
+15	MiStripR	image	760	106	96	288	1	255		MiStripR62_1	18	default	#444444	center	0	0	0
+15	MiArcL	image	420	109	46	282	1	255		MiArcL1	18	default	#444444	center	0	0	0
+15	MiArcR	image	814	109	46	282	1	255		MiArcR1	18	default	#444444	center	0	0	0
+15	MiLineL	image	420	109	8	282	1	0		MiLine1	18	default	#444444	center	0	0	0
+15	MiLineR	image	852	109	8	282	1	0		MiLine1	18	default	#444444	center	0	0	0
+15	MiMarkL	image	422	248	60	4	1	255		MiMark	18	default	#444444	center	0	0	0
+15	MiMarkR	image	798	248	60	4	1	255		MiMark	18	default	#444444	center	0	0	0
+0	ICON_EVorHEV	label	600	55	80	26	0	255	HEV		22	default	#06CC06	center	0	0	0
 0	MiPowNR	progress_bar	814	250	46	138	1	255			18	default	#000000	center	1	1	0
 0	MiPowNL	progress_bar	420	250	46	138	1	255			18	default	#000000	center	1	1	0
 0	MiPowPR	progress_bar	814	112	46	138	1	255			18	default	#000000	center	1	0	0
 0	MiPowPL	progress_bar	420	112	46	138	1	255			18	default	#000000	center	1	0	0
 0	radar_D	view	0	0	1280	480	1	255			18	default	#444444	center	0	0	0
-105	DrivingBg_Lane	image	460	200	16	16	1	255		DrivingBg_Lane1	18	default	#444444	center	0	0	0
-105	radar_DUnity	view	0	0	1280	480	1	255			18	default	#444444	center	0	0	0
-107	radar_DFtest	label	605	316	70	22	0	255	0cm		18	Montserrat_Semi_Bold	#080D11	center	0	0	0
-107	radar_D9	image	585	337	40	23	0	255			18	default	#444444	center	0	0	0
-107	radar_D1	image	600	332	35	23	0	255			18	default	#444444	center	0	0	0
-107	radar_D2	image	623	332	16	22	0	255			18	default	#444444	center	0	0	0
-107	radar_D3	image	640	332	16	22	0	255			18	default	#444444	center	0	0	0
-107	radar_D4	image	645	332	35	23	0	255			18	default	#444444	center	0	0	0
-107	radar_D10	image	654	338	41	22	0	255			18	default	#444444	center	0	0	0
-107	radar_D11	image	570	388	51	36	0	255			18	default	#444444	center	0	0	0
-107	radar_D5	image	574	395	58	46	0	255			18	default	#444444	center	0	0	0
-107	radar_D6	image	604	397	36	44	0	255			18	default	#444444	center	0	0	0
-107	radar_D7	image	641	397	36	44	0	255			18	default	#444444	center	0	0	0
-107	radar_D8	image	648	395	59	46	0	255			18	default	#444444	center	0	0	0
-107	radar_D12	image	659	388	51	35	0	255			18	default	#444444	center	0	0	0
-107	radar_DRtest	label	700	402	70	22	0	255	0cm		18	Montserrat_Semi_Bold	#080D11	left	0	0	0
-105	ADAS_RCWbg	image	595	395	90	25	0	255			18	default	#444444	center	0	0	0
-105	NomCar	image	590	346	100	74	1	255		NomCar	18	default	#444444	center	0	0	0
-105	NomCarDoorTail	image	618	356	45	40	1	255		NomCarDoorTailC	18	default	#444444	center	0	0	0
-105	NomCarDoorLeftF	image	588	345	35	29	1	255		NomCarDoorLeftFC	18	default	#444444	center	0	0	0
-105	NomCarDoorLeftR	image	586	351	36	31	1	255		NomCarDoorLeftRC	18	default	#444444	center	0	0	0
-105	NomCarDoorRightF	image	659	345	33	29	1	255		NomCarDoorRightFC	18	default	#444444	center	0	0	0
-105	NomCarDoorRightR	image	659	351	36	31	1	255		NomCarDoorRightRC	18	default	#444444	center	0	0	0
-105	NomCarTurnLeft	image	608	352	16	38	0	255			18	default	#444444	center	0	0	0
-105	NomCarTurnLeft_DoorOpen	image	606	349	18	41	0	255			18	default	#444444	center	0	0	0
-105	NomCarTurnRight	image	658	352	16	38	0	255			18	default	#444444	center	0	0	0
-105	NomCarTurnRight_DoorOpen	image	658	349	19	41	0	255			18	default	#444444	center	0	0	0
-105	NomCarPosition_DoorClose	image	606	378	68	18	0	255			18	default	#444444	center	0	0	0
-105	NomCarPositionL_DoorOpen	image	606	374	19	25	0	255			18	default	#444444	center	0	0	0
-105	NomCarPositionM_DoorOpen	image	620	353	43	13	0	255			18	default	#444444	center	0	0	0
-105	NomCarPositionR_DoorOpen	image	661	376	14	18	0	255			18	default	#444444	center	0	0	0
-105	NomCarReversingLight	image	631	402	20	6	0	255			18	default	#444444	center	0	0	0
-105	NomCarRearFog	image	629	401	23	9	0	255			18	default	#444444	center	0	0	0
-105	NomCarBrakeL	image	606	373	19	26	0	255			18	default	#444444	center	0	0	0
-105	NomCarBrakeR	image	661	378	13	23	0	255			18	default	#444444	center	0	0	0
-105	NomCarBrakeH	image	634	370	15	8	0	255			18	default	#444444	center	0	0	0
-105	NomCarHighBeam	image	613	325	55	25	0	255			18	default	#444444	center	0	0	0
-105	NomCarLowBeam	image	607	335	67	16	0	255			18	default	#444444	center	0	0	0
-105	NomCarAmbient	image	609	378	62	17	0	255			18	default	#444444	center	0	0	0
-105	ADAS_RCWlightL	image	608	352	16	38	0	255			18	default	#444444	center	0	0	0
-105	ADAS_RCWlightR	image	658	352	16	38	0	255			18	default	#444444	center	0	0	0
-105	ADAS_LaneL	image	512	412	16	16	0	255			18	default	#444444	center	0	0	0
-105	ADAS_LaneR	image	752	412	16	16	0	255			18	default	#444444	center	0	0	0
-105	ADAS_TgtType	view	0	0	1280	480	0	255			18	default	#444444	center	0	0	0
-149	ADAS_TgtTypeCar	image	626	263	29	31	0	255			18	default	#444444	center	0	0	0
-149	ADAS_TgtTypeTruck	image	627	255	26	39	0	255			18	default	#444444	center	0	0	0
-149	ADAS_TgtTypeRider	image	634	264	12	30	0	255			18	default	#444444	center	0	0	0
-149	ADAS_TgtTypeWalker	image	632	264	15	30	0	255			18	default	#444444	center	0	0	0
-149	ADAS_TgtTypeCone	image	626	263	27	31	0	255			18	default	#444444	center	0	0	0
-149	ADAS_TgtTypeBus	image	627	255	26	39	0	255			18	default	#444444	center	0	0	0
-149	ADAS_TgtTypeUnk	image	626	265	28	30	0	255			18	default	#444444	center	0	0	0
-105	ADAS_TimeGapSet	view	0	0	1280	480	0	255			18	default	#444444	center	0	0	0
-157	ADAS_TimeGapCar	image	626	263	29	31	0	255			18	default	#444444	center	0	0	0
-157	ADAS_TimeGap	image	601	294	80	53	0	255			18	default	#444444	center	0	0	0
-105	ADAS_DTLCStsL	image	589	374	18	17	0	255			18	default	#444444	center	0	0	0
-105	ADAS_DTLCStsR	image	675	374	17	17	0	255			18	default	#444444	center	0	0	0
-105	ADAS_DrvDir	image	72	330	26	50	0	255			18	default	#444444	center	0	0	0
-105	ADAS_DrvDir_dis	label	112	325	200	36	0	255	0m		32	Montserrat_Semi_Bold	#080D11	left	0	0	0
-105	ADAS_DrvDir_name	label	112	363	300	26	0	153	BeiQue Road		22	default	#080D11	left	0	0	0
-105	ADAS_CtrlVeh	image	570	299	140	121	0	255			18	default	#444444	center	0	0	0
+29	DrivingBg_Lane	image	1280	0	16	16	1	255		DrivingBg_Lane1	18	default	#444444	center	0	0	0
+29	radar_DUnity	view	0	0	1280	480	1	255			18	default	#444444	center	0	0	0
+31	radar_DFtest	label	605	316	70	22	0	255	0cm		18	Montserrat_Semi_Bold	#080D11	center	0	0	0
+31	radar_D9	image	585	337	40	23	0	255			18	default	#444444	center	0	0	0
+31	radar_D1	image	600	332	35	23	0	255			18	default	#444444	center	0	0	0
+31	radar_D2	image	623	332	16	22	0	255			18	default	#444444	center	0	0	0
+31	radar_D3	image	640	332	16	22	0	255			18	default	#444444	center	0	0	0
+31	radar_D4	image	645	332	35	23	0	255			18	default	#444444	center	0	0	0
+31	radar_D10	image	654	338	41	22	0	255			18	default	#444444	center	0	0	0
+31	radar_D11	image	570	388	51	36	0	255			18	default	#444444	center	0	0	0
+31	radar_D5	image	574	395	58	46	0	255			18	default	#444444	center	0	0	0
+31	radar_D6	image	604	397	36	44	0	255			18	default	#444444	center	0	0	0
+31	radar_D7	image	641	397	36	44	0	255			18	default	#444444	center	0	0	0
+31	radar_D8	image	648	395	59	46	0	255			18	default	#444444	center	0	0	0
+31	radar_D12	image	659	388	51	35	0	255			18	default	#444444	center	0	0	0
+31	radar_DRtest	label	700	402	70	22	0	255	0cm		18	Montserrat_Semi_Bold	#080D11	left	0	0	0
+29	ADAS_RCWbg	image	595	395	90	25	0	255			18	default	#444444	center	0	0	0
+29	NomCar	image	590	346	100	74	1	255		NomCar	18	default	#444444	center	0	0	0
+29	NomCarDoorTail	image	618	356	45	40	1	255		NomCarDoorTailC	18	default	#444444	center	0	0	0
+29	NomCarDoorLeftF	image	588	345	35	29	1	255		NomCarDoorLeftFC	18	default	#444444	center	0	0	0
+29	NomCarDoorLeftR	image	586	351	36	31	1	255		NomCarDoorLeftRC	18	default	#444444	center	0	0	0
+29	NomCarDoorRightF	image	659	345	33	29	1	255		NomCarDoorRightFC	18	default	#444444	center	0	0	0
+29	NomCarDoorRightR	image	659	351	36	31	1	255		NomCarDoorRightRC	18	default	#444444	center	0	0	0
+29	NomCarTurnLeft	image	608	352	16	38	0	255			18	default	#444444	center	0	0	0
+29	NomCarTurnLeft_DoorOpen	image	606	349	18	41	0	255			18	default	#444444	center	0	0	0
+29	NomCarTurnRight	image	658	352	16	38	0	255			18	default	#444444	center	0	0	0
+29	NomCarTurnRight_DoorOpen	image	658	349	19	41	0	255			18	default	#444444	center	0	0	0
+29	NomCarPosition_DoorClose	image	606	378	68	18	0	255			18	default	#444444	center	0	0	0
+29	NomCarPositionL_DoorOpen	image	606	374	19	25	0	255			18	default	#444444	center	0	0	0
+29	NomCarPositionM_DoorOpen	image	620	353	43	13	0	255			18	default	#444444	center	0	0	0
+29	NomCarPositionR_DoorOpen	image	661	376	14	18	0	255			18	default	#444444	center	0	0	0
+29	NomCarReversingLight	image	631	402	20	6	0	255			18	default	#444444	center	0	0	0
+29	NomCarRearFog	image	629	401	23	9	0	255			18	default	#444444	center	0	0	0
+29	NomCarBrakeL	image	606	373	19	26	0	255			18	default	#444444	center	0	0	0
+29	NomCarBrakeR	image	661	378	13	23	0	255			18	default	#444444	center	0	0	0
+29	NomCarBrakeH	image	634	370	15	8	0	255			18	default	#444444	center	0	0	0
+29	NomCarHighBeam	image	613	325	55	25	0	255			18	default	#444444	center	0	0	0
+29	NomCarLowBeam	image	607	335	67	16	0	255			18	default	#444444	center	0	0	0
+29	NomCarAmbient	image	609	378	62	17	0	255			18	default	#444444	center	0	0	0
+29	ADAS_RCWlightL	image	608	352	16	38	0	255			18	default	#444444	center	0	0	0
+29	ADAS_RCWlightR	image	658	352	16	38	0	255			18	default	#444444	center	0	0	0
+29	ADAS_LaneL	image	512	412	16	16	0	255			18	default	#444444	center	0	0	0
+29	ADAS_LaneR	image	752	412	16	16	0	255			18	default	#444444	center	0	0	0
+29	ADAS_TgtType	view	0	0	1280	480	0	255			18	default	#444444	center	0	0	0
+73	ADAS_TgtTypeCar	image	626	263	29	31	0	255			18	default	#444444	center	0	0	0
+73	ADAS_TgtTypeTruck	image	627	255	26	39	0	255			18	default	#444444	center	0	0	0
+73	ADAS_TgtTypeRider	image	634	264	12	30	0	255			18	default	#444444	center	0	0	0
+73	ADAS_TgtTypeWalker	image	632	264	15	30	0	255			18	default	#444444	center	0	0	0
+73	ADAS_TgtTypeCone	image	626	263	27	31	0	255			18	default	#444444	center	0	0	0
+73	ADAS_TgtTypeBus	image	627	255	26	39	0	255			18	default	#444444	center	0	0	0
+73	ADAS_TgtTypeUnk	image	626	265	28	30	0	255			18	default	#444444	center	0	0	0
+29	ADAS_TimeGapSet	view	0	0	1280	480	0	255			18	default	#444444	center	0	0	0
+81	ADAS_TimeGapCar	image	626	263	29	31	0	255			18	default	#444444	center	0	0	0
+81	ADAS_TimeGap	image	601	294	80	53	0	255			18	default	#444444	center	0	0	0
+29	ADAS_DTLCStsL	image	589	374	18	17	0	255			18	default	#444444	center	0	0	0
+29	ADAS_DTLCStsR	image	675	374	17	17	0	255			18	default	#444444	center	0	0	0
+29	ADAS_DrvDir	image	72	330	26	50	0	255			18	default	#444444	center	0	0	0
+29	ADAS_DrvDir_dis	label	112	325	200	36	0	255	0m		32	Montserrat_Semi_Bold	#080D11	left	0	0	0
+29	ADAS_DrvDir_name	label	112	363	300	26	0	153	BeiQue Road		22	default	#080D11	left	0	0	0
+29	ADAS_CtrlVeh	image	570	299	140	121	0	255			18	default	#444444	center	0	0	0
 0	radar_R	view	0	0	1280	480	0	255			18	default	#444444	center	0	0	0
-166	radar_RFtest	label	480	309	80	25	0	255	0cm		21	Montserrat_Semi_Bold	#080D11	right	0	0	0
-166	radar_R9	image	599	309	30	26	0	255		radar_RG9	18	default	#444444	center	0	0	0
-166	radar_R1	image	605	300	29	29	0	255		radar_RG1	18	default	#444444	center	0	0	0
-166	radar_R2	image	622	300	17	27	0	255		radar_RG2	18	default	#444444	center	0	0	0
-166	radar_R3	image	639	300	17	27	0	255		radar_RG3	18	default	#444444	center	0	0	0
-166	radar_R4	image	645	300	29	29	0	255		radar_RG4	18	default	#444444	center	0	0	0
-166	radar_R10	image	650	309	29	26	0	255		radar_RG10	18	default	#444444	center	0	0	0
-166	radar_RRtest	label	480	391	80	25	0	255	0cm		21	Montserrat_Semi_Bold	#080D11	right	0	0	0
-166	radar_R11	image	599	390	30	27	0	255		radar_RG11	18	default	#444444	center	0	0	0
-166	radar_R5	image	605	396	30	30	0	255		radar_RG5	18	default	#444444	center	0	0	0
-166	radar_R6	image	622	398	17	28	0	255		radar_RG6	18	default	#444444	center	0	0	0
-166	radar_R7	image	639	398	18	28	0	255		radar_RG7	18	default	#444444	center	0	0	0
-166	radar_R8	image	645	396	29	30	0	255		radar_RG8	18	default	#444444	center	0	0	0
-166	radar_R12	image	651	390	28	27	0	255		radar_RG12	18	default	#444444	center	0	0	0
-166	radar_Rcar	image	618	315	44	95	1	255		radar_Rcar_2	18	default	#444444	center	0	0	0
+90	radar_RFtest	label	480	309	80	25	0	255	0cm		21	Montserrat_Semi_Bold	#080D11	right	0	0	0
+90	radar_R9	image	599	309	30	26	0	255		radar_RG9	18	default	#444444	center	0	0	0
+90	radar_R1	image	605	300	29	29	0	255		radar_RG1	18	default	#444444	center	0	0	0
+90	radar_R2	image	622	300	17	27	0	255		radar_RG2	18	default	#444444	center	0	0	0
+90	radar_R3	image	639	300	17	27	0	255		radar_RG3	18	default	#444444	center	0	0	0
+90	radar_R4	image	645	300	29	29	0	255		radar_RG4	18	default	#444444	center	0	0	0
+90	radar_R10	image	650	309	29	26	0	255		radar_RG10	18	default	#444444	center	0	0	0
+90	radar_RRtest	label	480	391	80	25	0	255	0cm		21	Montserrat_Semi_Bold	#080D11	right	0	0	0
+90	radar_R11	image	599	390	30	27	0	255		radar_RG11	18	default	#444444	center	0	0	0
+90	radar_R5	image	605	396	30	30	0	255		radar_RG5	18	default	#444444	center	0	0	0
+90	radar_R6	image	622	398	17	28	0	255		radar_RG6	18	default	#444444	center	0	0	0
+90	radar_R7	image	639	398	18	28	0	255		radar_RG7	18	default	#444444	center	0	0	0
+90	radar_R8	image	645	396	29	30	0	255		radar_RG8	18	default	#444444	center	0	0	0
+90	radar_R12	image	651	390	28	27	0	255		radar_RG12	18	default	#444444	center	0	0	0
+90	radar_Rcar	image	618	315	44	95	1	255		radar_Rcar_2	18	default	#444444	center	0	0	0
 0	JpegCardR	mutable_image	836	106	410	330	0	255			18	default	#000000	center	0	0	0
 0	LyricBgImg	mutable_image	140	86	1000	180	0	255			18	default	#000000	center	0	0	0
 0	LyricBg	view	140	86	1000	180	0	255			18	default	#000000	center	0	0	16
@@ -199,77 +123,77 @@
 0	LyricNext	label	140	198	1000	30	0	255			24	default	#080D11	center	0	0	0
 0	LyricNext2	label	140	230	1000	30	0	255			24	default	#080D11	center	0	0	0
 0	NavPage	view	30	106	410	240	0	255			18	default	#000000	center	0	0	0
-200	NavBgImg	mutable_image	0	0	410	240	0	255			18	default	#000000	center	0	0	0
-200	NavArrowImg0	image	28	12	96	96	0	255			18	default	#444444	center	0	0	0
-200	NavArrowImg1	image	28	12	96	96	0	255			18	default	#444444	center	0	0	0
-200	NavArrowImg2	image	28	12	96	96	0	255			18	default	#444444	center	0	0	0
-200	NavArrowImg3	image	28	12	96	96	0	255			18	default	#444444	center	0	0	0
-200	NavArrowImg4	image	28	12	96	96	0	255			18	default	#444444	center	0	0	0
-200	NavArrowImg5	image	28	12	96	96	0	255			18	default	#444444	center	0	0	0
-200	NavArrowImg6	image	28	12	96	96	0	255			18	default	#444444	center	0	0	0
-200	NavArrowImg7	image	28	12	96	96	0	255			18	default	#444444	center	0	0	0
-200	NavArrowImg8	image	28	12	96	96	0	255			18	default	#444444	center	0	0	0
-200	NavArrowImg9	image	28	12	96	96	0	255			18	default	#444444	center	0	0	0
-200	NavArrowImg10	image	28	12	96	96	0	255			18	default	#444444	center	0	0	0
-200	NavArrowImg11	image	28	12	96	96	0	255			18	default	#444444	center	0	0	0
-200	NavArrowImg12	image	28	12	96	96	0	255			18	default	#444444	center	0	0	0
-200	NavArrowImg13	image	28	12	96	96	0	255			18	default	#444444	center	0	0	0
-200	NavArrowImg14	image	28	12	96	96	0	255			18	default	#444444	center	0	0	0
-200	NavArrowImg15	image	28	12	96	96	0	255			18	default	#444444	center	0	0	0
-200	NavArrowImg16	image	28	12	96	96	0	255			18	default	#444444	center	0	0	0
-200	NavArrowImg17	image	28	12	96	96	0	255			18	default	#444444	center	0	0	0
-200	NavArrowImg18	image	28	12	96	96	0	255			18	default	#444444	center	0	0	0
-200	NavArrowImg19	image	28	12	96	96	0	255			18	default	#444444	center	0	0	0
-200	NavArrowImg20	image	28	12	96	96	0	255			18	default	#444444	center	0	0	0
-200	NavArrowImg21	image	28	12	96	96	0	255			18	default	#444444	center	0	0	0
-200	NavArrowImg22	image	28	12	96	96	0	255			18	default	#444444	center	0	0	0
-200	NavArrowImg23	image	28	12	96	96	0	255			18	default	#444444	center	0	0	0
-200	NavArrowImg24	image	28	12	96	96	0	255			18	default	#444444	center	0	0	0
-200	NavArrowImg25	image	28	12	96	96	0	255			18	default	#444444	center	0	0	0
-200	NavArrowImg26	image	28	12	96	96	0	255			18	default	#444444	center	0	0	0
-200	NavArrowImg27	image	28	12	96	96	0	255			18	default	#444444	center	0	0	0
-200	NavArrowImg28	image	28	12	96	96	0	255			18	default	#444444	center	0	0	0
-200	NavArrowImg29	image	28	12	96	96	0	255			18	default	#444444	center	0	0	0
-200	NavArrowImg30	image	28	12	96	96	0	255			18	default	#444444	center	0	0	0
-200	NavArrowImg31	image	28	12	96	96	0	255			18	default	#444444	center	0	0	0
-200	NavArrowImg32	image	28	12	96	96	0	255			18	default	#444444	center	0	0	0
-200	NavArrowImg33	image	28	12	96	96	0	255			18	default	#444444	center	0	0	0
-200	NavArrowImg34	image	28	12	96	96	0	255			18	default	#444444	center	0	0	0
-200	NavArrowImg35	image	28	12	96	96	0	255			18	default	#444444	center	0	0	0
-200	NavArrowImg36	image	28	12	96	96	0	255			18	default	#444444	center	0	0	0
-200	NavArrowImg37	image	28	12	96	96	0	255			18	default	#444444	center	0	0	0
-200	NavArrowImg38	image	28	12	96	96	0	255			18	default	#444444	center	0	0	0
-200	NavArrowImg39	image	28	12	96	96	0	255			18	default	#444444	center	0	0	0
-200	NavArrowImg40	image	28	12	96	96	0	255			18	default	#444444	center	0	0	0
-200	NavArrowImg41	image	28	12	96	96	0	255			18	default	#444444	center	0	0	0
-200	NavArrowImg42	image	28	12	96	96	0	255			18	default	#444444	center	0	0	0
-200	NavArrowImg43	image	28	12	96	96	0	255			18	default	#444444	center	0	0	0
-200	NavArrowImg44	image	28	12	96	96	0	255			18	default	#444444	center	0	0	0
-200	NavArrowImg45	image	28	12	96	96	0	255			18	default	#444444	center	0	0	0
-200	NavArrowImg46	image	28	12	96	96	0	255			18	default	#444444	center	0	0	0
-200	NavArrowImg47	image	28	12	96	96	0	255			18	default	#444444	center	0	0	0
-200	NavArrowImg48	image	28	12	96	96	0	255			18	default	#444444	center	0	0	0
-200	NavArrowImg49	image	28	12	96	96	0	255			18	default	#444444	center	0	0	0
-200	NavArrowImg50	image	28	12	96	96	0	255			18	default	#444444	center	0	0	0
-200	NavArrowImg51	image	28	12	96	96	0	255			18	default	#444444	center	0	0	0
-200	NavArrowImg52	image	28	12	96	96	0	255			18	default	#444444	center	0	0	0
-200	NavArrowImg53	image	28	12	96	96	0	255			18	default	#444444	center	0	0	0
-200	NavArrowImg54	image	28	12	96	96	0	255			18	default	#444444	center	0	0	0
-200	NavArrowImg55	image	28	12	96	96	0	255			18	default	#444444	center	0	0	0
-200	NavArrowImg56	image	28	12	96	96	0	255			18	default	#444444	center	0	0	0
-200	NavArrowImg57	image	28	12	96	96	0	255			18	default	#444444	center	0	0	0
-200	NavArrowImg58	image	28	12	96	96	0	255			18	default	#444444	center	0	0	0
-200	NavArrowImg59	image	28	12	96	96	0	255			18	default	#444444	center	0	0	0
-200	NavArrowB	label	11	4	130	100	0	255			64	default	#000000	center	0	0	0
-200	NavArrow	label	10	4	130	100	1	255			64	default	#000000	center	0	0	0
-200	NavDistB	label	131	28	270	58	0	255			44	default	#FFFFFF	left	0	0	0
-200	NavDist	label	130	28	270	58	1	255			44	default	#FFFFFF	left	0	0	0
-200	NavRoadB	label	15	104	382	42	0	255			32	default	#FFFFFF	left	0	0	0
-200	NavRoad	label	14	104	382	42	1	255			32	default	#FFFFFF	left	0	0	0
-200	NavRemainB	label	15	150	382	34	0	255			26	default	#C7D3DC	left	0	0	0
-200	NavRemain	label	14	150	382	34	1	255			26	default	#C7D3DC	left	0	0	0
-200	NavEtaB	label	15	188	250	34	0	255			26	default	#C7D3DC	left	0	0	0
-200	NavEta	label	14	188	250	34	1	255			26	default	#C7D3DC	left	0	0	0
+124	NavBgImg	mutable_image	0	0	410	240	0	255			18	default	#000000	center	0	0	0
+124	NavArrowImg0	image	28	12	96	96	0	255			18	default	#444444	center	0	0	0
+124	NavArrowImg1	image	28	12	96	96	0	255			18	default	#444444	center	0	0	0
+124	NavArrowImg2	image	28	12	96	96	0	255			18	default	#444444	center	0	0	0
+124	NavArrowImg3	image	28	12	96	96	0	255			18	default	#444444	center	0	0	0
+124	NavArrowImg4	image	28	12	96	96	0	255			18	default	#444444	center	0	0	0
+124	NavArrowImg5	image	28	12	96	96	0	255			18	default	#444444	center	0	0	0
+124	NavArrowImg6	image	28	12	96	96	0	255			18	default	#444444	center	0	0	0
+124	NavArrowImg7	image	28	12	96	96	0	255			18	default	#444444	center	0	0	0
+124	NavArrowImg8	image	28	12	96	96	0	255			18	default	#444444	center	0	0	0
+124	NavArrowImg9	image	28	12	96	96	0	255			18	default	#444444	center	0	0	0
+124	NavArrowImg10	image	28	12	96	96	0	255			18	default	#444444	center	0	0	0
+124	NavArrowImg11	image	28	12	96	96	0	255			18	default	#444444	center	0	0	0
+124	NavArrowImg12	image	28	12	96	96	0	255			18	default	#444444	center	0	0	0
+124	NavArrowImg13	image	28	12	96	96	0	255			18	default	#444444	center	0	0	0
+124	NavArrowImg14	image	28	12	96	96	0	255			18	default	#444444	center	0	0	0
+124	NavArrowImg15	image	28	12	96	96	0	255			18	default	#444444	center	0	0	0
+124	NavArrowImg16	image	28	12	96	96	0	255			18	default	#444444	center	0	0	0
+124	NavArrowImg17	image	28	12	96	96	0	255			18	default	#444444	center	0	0	0
+124	NavArrowImg18	image	28	12	96	96	0	255			18	default	#444444	center	0	0	0
+124	NavArrowImg19	image	28	12	96	96	0	255			18	default	#444444	center	0	0	0
+124	NavArrowImg20	image	28	12	96	96	0	255			18	default	#444444	center	0	0	0
+124	NavArrowImg21	image	28	12	96	96	0	255			18	default	#444444	center	0	0	0
+124	NavArrowImg22	image	28	12	96	96	0	255			18	default	#444444	center	0	0	0
+124	NavArrowImg23	image	28	12	96	96	0	255			18	default	#444444	center	0	0	0
+124	NavArrowImg24	image	28	12	96	96	0	255			18	default	#444444	center	0	0	0
+124	NavArrowImg25	image	28	12	96	96	0	255			18	default	#444444	center	0	0	0
+124	NavArrowImg26	image	28	12	96	96	0	255			18	default	#444444	center	0	0	0
+124	NavArrowImg27	image	28	12	96	96	0	255			18	default	#444444	center	0	0	0
+124	NavArrowImg28	image	28	12	96	96	0	255			18	default	#444444	center	0	0	0
+124	NavArrowImg29	image	28	12	96	96	0	255			18	default	#444444	center	0	0	0
+124	NavArrowImg30	image	28	12	96	96	0	255			18	default	#444444	center	0	0	0
+124	NavArrowImg31	image	28	12	96	96	0	255			18	default	#444444	center	0	0	0
+124	NavArrowImg32	image	28	12	96	96	0	255			18	default	#444444	center	0	0	0
+124	NavArrowImg33	image	28	12	96	96	0	255			18	default	#444444	center	0	0	0
+124	NavArrowImg34	image	28	12	96	96	0	255			18	default	#444444	center	0	0	0
+124	NavArrowImg35	image	28	12	96	96	0	255			18	default	#444444	center	0	0	0
+124	NavArrowImg36	image	28	12	96	96	0	255			18	default	#444444	center	0	0	0
+124	NavArrowImg37	image	28	12	96	96	0	255			18	default	#444444	center	0	0	0
+124	NavArrowImg38	image	28	12	96	96	0	255			18	default	#444444	center	0	0	0
+124	NavArrowImg39	image	28	12	96	96	0	255			18	default	#444444	center	0	0	0
+124	NavArrowImg40	image	28	12	96	96	0	255			18	default	#444444	center	0	0	0
+124	NavArrowImg41	image	28	12	96	96	0	255			18	default	#444444	center	0	0	0
+124	NavArrowImg42	image	28	12	96	96	0	255			18	default	#444444	center	0	0	0
+124	NavArrowImg43	image	28	12	96	96	0	255			18	default	#444444	center	0	0	0
+124	NavArrowImg44	image	28	12	96	96	0	255			18	default	#444444	center	0	0	0
+124	NavArrowImg45	image	28	12	96	96	0	255			18	default	#444444	center	0	0	0
+124	NavArrowImg46	image	28	12	96	96	0	255			18	default	#444444	center	0	0	0
+124	NavArrowImg47	image	28	12	96	96	0	255			18	default	#444444	center	0	0	0
+124	NavArrowImg48	image	28	12	96	96	0	255			18	default	#444444	center	0	0	0
+124	NavArrowImg49	image	28	12	96	96	0	255			18	default	#444444	center	0	0	0
+124	NavArrowImg50	image	28	12	96	96	0	255			18	default	#444444	center	0	0	0
+124	NavArrowImg51	image	28	12	96	96	0	255			18	default	#444444	center	0	0	0
+124	NavArrowImg52	image	28	12	96	96	0	255			18	default	#444444	center	0	0	0
+124	NavArrowImg53	image	28	12	96	96	0	255			18	default	#444444	center	0	0	0
+124	NavArrowImg54	image	28	12	96	96	0	255			18	default	#444444	center	0	0	0
+124	NavArrowImg55	image	28	12	96	96	0	255			18	default	#444444	center	0	0	0
+124	NavArrowImg56	image	28	12	96	96	0	255			18	default	#444444	center	0	0	0
+124	NavArrowImg57	image	28	12	96	96	0	255			18	default	#444444	center	0	0	0
+124	NavArrowImg58	image	28	12	96	96	0	255			18	default	#444444	center	0	0	0
+124	NavArrowImg59	image	28	12	96	96	0	255			18	default	#444444	center	0	0	0
+124	NavArrowB	label	11	4	130	100	0	255			64	default	#000000	center	0	0	0
+124	NavArrow	label	10	4	130	100	1	255			64	default	#000000	center	0	0	0
+124	NavDistB	label	131	28	270	58	0	255			44	default	#FFFFFF	left	0	0	0
+124	NavDist	label	130	28	270	58	1	255			44	default	#FFFFFF	left	0	0	0
+124	NavRoadB	label	15	104	382	42	0	255			32	default	#FFFFFF	left	0	0	0
+124	NavRoad	label	14	104	382	42	1	255			32	default	#FFFFFF	left	0	0	0
+124	NavRemainB	label	15	150	382	34	0	255			26	default	#C7D3DC	left	0	0	0
+124	NavRemain	label	14	150	382	34	1	255			26	default	#C7D3DC	left	0	0	0
+124	NavEtaB	label	15	188	250	34	0	255			26	default	#C7D3DC	left	0	0	0
+124	NavEta	label	14	188	250	34	1	255			26	default	#C7D3DC	left	0	0	0
 0	NavLimitSign	image	1140	110	64	64	0	255			18	default	#444444	center	0	0	0
 0	NavLimit	label	1140	126	64	32	0	255			28	default	#000000	center	0	0	0
 0	NavLaneStrip	mutable_image	464	300	352	48	0	255			18	default	#000000	center	0	0	0
@@ -331,10 +255,10 @@
 0	ADAS_Collision	image	72	140	40	40	0	255			18	default	#444444	center	0	0	0
 0	ADAS_TrafficLight	image	866	111	78	30	0	255			18	default	#444444	center	0	0	0
 0	DialPage	view	880	50	380	380	0	255			18	default	#000000	center	0	0	0
-332	DialFaceW	image	0	0	380	380	1	255			18	default	#444444	center	0	0	0
-332	DialFaceB	image	0	0	380	380	0	255			18	default	#444444	center	0	0	0
-332	DialLogo	image	0	0	380	380	1	255			18	default	#444444	center	0	0	0
-332	DialPtr	gauge_pointer	0	0	380	380	1	255			18	default	#444444	center	0	0	0
+256	DialFaceW	image	0	0	380	380	1	255			18	default	#444444	center	0	0	0
+256	DialFaceB	image	0	0	380	380	0	255			18	default	#444444	center	0	0	0
+256	DialLogo	image	0	0	380	380	1	255			18	default	#444444	center	0	0	0
+256	DialPtr	gauge_pointer	0	0	380	380	1	255			18	default	#444444	center	0	0	0
 0	ADAS_RoadLimitSpeed	image	950	96	60	60	0	255			19	default	#080D11	center	0	0	0
 0	ADAS_RoadLimitSpeedData	label	957	109	46	35	0	255	0		28	Montserrat_Regular	#080D11	center	0	0	0
 0	ADAS_ACCSet	image	1014	96	61	60	0	255			18	default	#444444	center	0	0	0
@@ -348,7 +272,7 @@
 0	ADAS_LaneDeparture	image	1208	97	46	58	0	255			18	default	#444444	center	0	0	0
 0	MainGear	image	872	222	48	48	1	255		Gear_D1	18	default	#444444	center	0	0	0
 0	Speed_dat	label	480	100	320	184	1	255	62		183	Montserrat_Semi_Bold	#080D11	center	0	0	0
-0	Speed_unit	label	611	265	58	32	1	153	km/h		27	Montserrat_Medium	#080D11	center	0	0	0
+0	Speed_unit	label	611	265	58	32	1	255	km/h		27	Montserrat_Medium	#080D11	center	0	0	0
 0	ADAS_Popups	view	484	50	312	48	0	178			18	default	#FFFFFF	center	0	0	15
 0	ADAS_PopupsText	label	484	50	312	48	0	255	提示文字		25	default	#080D11	center	0	0	0
 0	ADAS_Popups_DrTakovRqst	view	484	50	312	48	0	178			18	default	#FFFFFF	center	0	0	15
@@ -357,159 +281,161 @@
 0	Motormeter_Popups	view	484	378	312	48	0	178			18	default	#FAFDFF	center	0	0	15
 0	Motormeter_PopupsText	label	484	378	312	48	0	255	提示文字		25	default	#080D11	center	0	0	0
 0	VehModInfo_Popups	view	484	378	312	48	0	127			18	default	#FFFFFF	center	0	0	15
-358	VehModInfo_PopupsText	label	0	0	312	48	1	255	用户模式开启		25	default	#080D11	center	0	0	0
+282	VehModInfo_PopupsText	label	0	0	312	48	1	255	用户模式开启		25	default	#080D11	center	0	0	0
 0	Dev_Info	view	0	0	115	89	0	255			18	default	#FFFFFF	center	0	0	5
-360	Software_Ver	label	10	10	105	18	1	153	软件版本: V1.00		16	default	#080D11	left	0	0	0
-360	Software_MfgDate	label	10	26	105	18	1	153	2023-03-31		16	default	#080D11	left	0	0	0
-360	Hardware_Ver	label	10	39	105	18	1	153	硬件版本: V1.00		16	default	#080D11	left	0	0	0
-360	Hardware_MfgDate	label	10	55	105	18	1	153	2023-03-31		16	default	#080D11	left	0	0	0
-360	Vendor_Code	label	10	69	105	18	1	153	8450555		16	default	#080D11	left	0	0	0
-0	BatSoc_bar	progress_bar	28	36	164	8	1	255		BatterySoc_bg1	18	default	#000000	center	0	0	0
-0	BatSoc_unit	label	103	12	20	24	1	153	%		20	Montserrat_Medium	#080D11	left	0	0	0
-0	BatSoc_dat	label	59	7	42	31	1	255	78		27	Montserrat_Semi_Bold	#080D11	right	0	0	0
-0	BatterySoc_ICON	image	28	14	32	16	1	255		BatterySoc_ICON1	18	default	#444444	center	0	0	0
-0	BatRange_dat	label	120	11	46	25	1	255	386		21	Montserrat_Semi_Bold	#080D11	right	0	0	0
-0	BatRange_unit	label	168	15	28	20	1	153	km		16	Montserrat_Medium	#080D11	left	0	0	0
-0	SubpageICON_EV	image	0	464	16	16	0	255		SubpageNum3_1_1	18	default	#444444	center	0	0	0
-0	SubpageICON_PHEV	image	508	437	264	34	0	255			18	default	#444444	center	0	0	0
+284	Software_Ver	label	10	10	105	18	1	153	软件版本: V1.00		16	default	#080D11	left	0	0	0
+284	Software_MfgDate	label	10	26	105	18	1	153	2023-03-31		16	default	#080D11	left	0	0	0
+284	Hardware_Ver	label	10	39	105	18	1	153	硬件版本: V1.00		16	default	#080D11	left	0	0	0
+284	Hardware_MfgDate	label	10	55	105	18	1	153	2023-03-31		16	default	#080D11	left	0	0	0
+284	Vendor_Code	label	10	69	105	18	1	153	8450555		16	default	#080D11	left	0	0	0
+0	BatSoc_bar	progress_bar	174	461	164	8	1	255		BatterySoc_bg1	18	default	#000000	center	0	0	0
+0	BatSoc_unit	label	237	439	18	24	1	255	%		20	Montserrat_Medium	#080D11	left	0	0	0
+0	BatSoc_dat	label	210	434	44	31	1	255	78		27	Montserrat_Semi_Bold	#080D11	left	0	0	0
+0	BatterySoc_ICON	image	174	441	32	16	1	255		BatterySoc_ICON1	18	default	#444444	center	0	0	0
+0	BatRange_dat	label	269	438	46	25	1	255	386		21	Montserrat_Semi_Bold	#080D11	right	0	0	0
+0	BatRange_unit	label	317	442	28	20	1	255	km		16	Montserrat_Medium	#080D11	left	0	0	0
+0	SubpageICON_EV	image	1280	0	16	16	0	255		SubpageNum3_1_1	18	default	#444444	center	0	0	0
+0	SubpageICON_PHEV	image	1280	0	16	16	0	255		SubpageNum6_1_1	18	default	#444444	center	0	0	0
 0	subpage1	view	0	0	1280	480	1	255			18	default	#444444	center	0	0	0
-374	PWR_PageBg	image	72	236	1136	16	1	255		PWR_PageBg1	18	default	#444444	center	0	0	0
-374	Power_img	image	0	0	16	16	1	255		PWR_Bg1	18	default	#444444	center	0	0	0
-374	Power_barP	progress_bar	0	476	1	1	1	255			18	default	#000000	center	1	0	0
-374	Power_barN	progress_bar	0	476	1	1	1	255			18	default	#000000	center	1	1	0
-374	Power_text	label	1096	199	112	36	1	153	输出功率		32	default	#080D11	right	0	0	0
-374	Power_data	label	958	252	250	65	1	255	26		61	Montserrat_Semi_Bold	#080D11	right	0	0	0
-374	Power_unit	label	1034	207	60	26	1	153	kW		22	Montserrat_Medium	#080D11	right	0	0	0
-374	Trip_text	label	72	199	112	36	1	153	小计里程		32	default	#080D11	left	0	0	0
-374	Trip_unit	label	186	207	60	26	1	153	km		22	Montserrat_Medium	#080D11	left	0	0	0
-374	Trip_data	label	71	252	250	65	1	255	68.4		61	Montserrat_Semi_Bold	#080D11	left	0	0	0
-374	PowBarOut	view	1136	241	1	5	1	255			18	default	#2F8DFF	center	0	0	2
-374	PowBarReg	view	1153	241	1	5	1	255			18	default	#1FC46A	center	0	0	2
+298	PWR_PageBg	image	72	236	1136	16	1	255		PWR_PageBg1	18	default	#444444	center	0	0	0
+298	Power_img	image	1280	0	16	16	1	255		PWR_Bg1	18	default	#444444	center	0	0	0
+298	Power_barP	progress_bar	0	476	1	1	1	255			18	default	#000000	center	1	0	0
+298	Power_barN	progress_bar	0	476	1	1	1	255			18	default	#000000	center	1	1	0
+298	Power_text	label	1096	199	112	36	1	255	输出功率		32	default	#080D11	right	0	0	0
+298	Power_data	label	958	252	250	65	1	255	26		61	Montserrat_Semi_Bold	#080D11	right	0	0	0
+298	Power_unit	label	1034	207	60	26	1	255	kW		22	Montserrat_Medium	#080D11	right	0	0	0
+298	Trip_text	label	72	199	112	36	1	255	小计里程		32	default	#080D11	left	0	0	0
+298	Trip_unit	label	186	207	60	26	1	255	km		22	Montserrat_Medium	#080D11	left	0	0	0
+298	Trip_data	label	71	252	250	65	1	255	68.4		61	Montserrat_Semi_Bold	#080D11	left	0	0	0
+298	PowBarOut	view	1136	241	1	5	1	255			18	default	#2F8DFF	center	0	0	2
+298	PowBarReg	view	1153	241	1	5	1	255			18	default	#1FC46A	center	0	0	2
 0	subpage2	view	0	0	1280	480	0	255			18	default	#444444	center	0	0	0
-387	TirePressure_Car	image	0	0	16	16	1	255		TirePressure_Car1	18	default	#444444	center	0	0	0
-387	TireLineW	image	0	0	16	16	0	255			18	default	#444444	center	0	0	0
-387	TireLineB	image	0	0	16	16	0	255			18	default	#444444	center	0	0	0
-387	TirePressure_LF	image	72	160	70	30	1	255		TirePressure_blackLF1	18	default	#444444	center	0	0	0
-387	TirePressure_LFunit	label	158	213	40	25	1	153	kPa		21	Montserrat_Medium	#080D11	left	0	0	0
-387	TirePressure_LFdata	label	72	187	92	58	1	255	245		54	Montserrat_Semi_Bold	#080D11	left	0	0	0
-387	TireTemp_LFunit	image	272	214	23	20	1	255		TempUnit1	18	default	#444444	center	0	0	0
-387	TireTemp_LFdata	label	219	203	50	38	1	255	31		34	Montserrat_Semi_Bold	#080D11	right	0	0	0
-387	TirePressure_LR	image	72	256	70	30	1	255		TirePressure_blackLR1	18	default	#444444	center	0	0	0
-387	TirePressure_LRunit	label	158	307	40	25	1	153	kPa		21	Montserrat_Medium	#080D11	left	0	0	0
-387	TirePressure_LRdata	label	72	281	92	58	1	255	242		54	Montserrat_Semi_Bold	#080D11	left	0	0	0
-387	TireTemp_LRunit	image	272	308	23	20	1	255		TempUnit1	18	default	#444444	center	0	0	0
-387	TireTemp_LRdata	label	219	297	50	38	1	255	30		34	Montserrat_Semi_Bold	#080D11	right	0	0	0
-387	TirePressure_RF	image	1139	160	70	30	1	255		TirePressure_blackRF1	18	default	#444444	center	0	0	0
-387	TirePressure_RFunit	label	1081	213	40	25	1	153	kPa		21	Montserrat_Medium	#080D11	left	0	0	0
-387	TirePressure_RFdata	label	985	187	92	58	1	255	246		54	Montserrat_Semi_Bold	#080D11	right	0	0	0
-387	TireTemp_RFunit	image	1185	214	23	20	1	255		TempUnit1	18	default	#444444	center	0	0	0
-387	TireTemp_RFdata	label	1132	203	50	38	1	255	31		34	Montserrat_Semi_Bold	#080D11	right	0	0	0
-387	TirePressure_RR	image	1139	256	70	30	1	255		TirePressure_blackRR1	18	default	#444444	center	0	0	0
-387	TirePressure_RRunit	label	1081	307	40	25	1	153	kPa		21	Montserrat_Medium	#080D11	left	0	0	0
-387	TirePressure_RRdata	label	985	281	92	58	1	255	243		54	Montserrat_Semi_Bold	#080D11	right	0	0	0
-387	TireTemp_RRunit	image	1185	308	23	20	1	255		TempUnit1	18	default	#444444	center	0	0	0
-387	TireTemp_RRdata	label	1132	297	50	38	1	255	29		34	Montserrat_Semi_Bold	#080D11	right	0	0	0
-387	MiSide2L	image	72	240	250	8	1	255		MiSide	18	default	#444444	center	0	0	0
-387	MiSide2R	image	958	240	250	8	1	255		MiSide	18	default	#444444	center	0	0	0
+311	TirePressure_Car	image	0	0	16	16	1	255		TirePressure_Car1	18	default	#444444	center	0	0	0
+311	TireLineW	image	0	0	16	16	0	255			18	default	#444444	center	0	0	0
+311	TireLineB	image	0	0	16	16	0	255			18	default	#444444	center	0	0	0
+311	TirePressure_LF	image	72	160	70	30	1	255		TirePressure_blackLF1	18	default	#444444	center	0	0	0
+311	TirePressure_LFunit	label	158	213	40	25	1	255	kPa		21	Montserrat_Medium	#080D11	left	0	0	0
+311	TirePressure_LFdata	label	72	187	92	58	1	255	245		54	Montserrat_Semi_Bold	#080D11	left	0	0	0
+311	TireTemp_LFunit	image	272	214	23	20	1	255		TempUnit1	18	default	#444444	center	0	0	0
+311	TireTemp_LFdata	label	219	203	50	38	1	255	31		34	Montserrat_Semi_Bold	#080D11	right	0	0	0
+311	TirePressure_LR	image	72	256	70	30	1	255		TirePressure_blackLR1	18	default	#444444	center	0	0	0
+311	TirePressure_LRunit	label	158	307	40	25	1	255	kPa		21	Montserrat_Medium	#080D11	left	0	0	0
+311	TirePressure_LRdata	label	72	281	92	58	1	255	242		54	Montserrat_Semi_Bold	#080D11	left	0	0	0
+311	TireTemp_LRunit	image	272	308	23	20	1	255		TempUnit1	18	default	#444444	center	0	0	0
+311	TireTemp_LRdata	label	219	297	50	38	1	255	30		34	Montserrat_Semi_Bold	#080D11	right	0	0	0
+311	TirePressure_RF	image	1139	160	70	30	1	255		TirePressure_blackRF1	18	default	#444444	center	0	0	0
+311	TirePressure_RFunit	label	1081	213	40	25	1	255	kPa		21	Montserrat_Medium	#080D11	left	0	0	0
+311	TirePressure_RFdata	label	985	187	92	58	1	255	246		54	Montserrat_Semi_Bold	#080D11	right	0	0	0
+311	TireTemp_RFunit	image	1185	214	23	20	1	255		TempUnit1	18	default	#444444	center	0	0	0
+311	TireTemp_RFdata	label	1132	203	50	38	1	255	31		34	Montserrat_Semi_Bold	#080D11	right	0	0	0
+311	TirePressure_RR	image	1139	256	70	30	1	255		TirePressure_blackRR1	18	default	#444444	center	0	0	0
+311	TirePressure_RRunit	label	1081	307	40	25	1	255	kPa		21	Montserrat_Medium	#080D11	left	0	0	0
+311	TirePressure_RRdata	label	985	281	92	58	1	255	243		54	Montserrat_Semi_Bold	#080D11	right	0	0	0
+311	TireTemp_RRunit	image	1185	308	23	20	1	255		TempUnit1	18	default	#444444	center	0	0	0
+311	TireTemp_RRdata	label	1132	297	50	38	1	255	29		34	Montserrat_Semi_Bold	#080D11	right	0	0	0
+311	MiSide2L	image	72	240	250	8	1	255		MiSide	18	default	#444444	center	0	0	0
+311	MiSide2R	image	958	240	250	8	1	255		MiSide	18	default	#444444	center	0	0	0
 0	subpage3EV	view	0	0	1280	480	0	255			18	default	#444444	center	0	0	0
-413	PowerPct_text	label	72	161	96	31	1	153	输出功率		27	default	#080D11	left	0	0	0
-413	PowerPct_unit	label	170	166	50	24	1	153	%		20	Montserrat_Medium	#080D11	left	0	0	0
-413	PowerPct_data	label	72	193	200	50	1	255	0		46	Montserrat_Semi_Bold	#080D11	left	0	0	0
-413	Voltage_text	label	72	257	96	31	1	153	电池电压		27	default	#080D11	left	0	0	0
-413	Voltage_unit	label	170	262	50	24	1	153	V		20	Montserrat_Medium	#080D11	left	0	0	0
-413	Voltage_data	label	72	287	200	50	1	255	0		46	Montserrat_Semi_Bold	#080D11	left	0	0	0
-413	Current_text	label	1112	161	96	31	1	153	电池电流		27	default	#080D11	right	0	0	0
-413	Current_unit	label	1060	166	50	24	1	153	A		20	Montserrat_Medium	#080D11	right	0	0	0
-413	Current_data	label	1008	193	200	50	1	255	0		46	Montserrat_Semi_Bold	#080D11	right	0	0	0
-413	MotorSpeed_text	label	1112	257	96	31	1	153	电机转速		27	default	#080D11	right	0	0	0
-413	MotorSpeed_unit	label	1060	262	50	24	1	153	rpm		20	Montserrat_Medium	#080D11	right	0	0	0
-413	MotorSpeed_data	label	1008	287	200	50	1	255	0		46	Montserrat_Semi_Bold	#080D11	right	0	0	0
-413	MiSide3L	image	72	240	250	8	1	255		MiSide	18	default	#444444	center	0	0	0
-413	MiSide3R	image	958	240	250	8	1	255		MiSide	18	default	#444444	center	0	0	0
+337	PowerPct_text	label	72	161	96	31	1	255	输出功率		27	default	#080D11	left	0	0	0
+337	PowerPct_unit	label	170	166	50	24	1	255	%		20	Montserrat_Medium	#080D11	left	0	0	0
+337	PowerPct_data	label	72	193	200	50	1	255	0		46	Montserrat_Semi_Bold	#080D11	left	0	0	0
+337	Voltage_text	label	72	257	96	31	1	255	电池电压		27	default	#080D11	left	0	0	0
+337	Voltage_unit	label	170	262	50	24	1	255	V		20	Montserrat_Medium	#080D11	left	0	0	0
+337	Voltage_data	label	72	287	200	50	1	255	0		46	Montserrat_Semi_Bold	#080D11	left	0	0	0
+337	Current_text	label	1112	161	96	31	1	255	电池电流		27	default	#080D11	right	0	0	0
+337	Current_unit	label	1060	166	50	24	1	255	A		20	Montserrat_Medium	#080D11	right	0	0	0
+337	Current_data	label	1008	193	200	50	1	255	0		46	Montserrat_Semi_Bold	#080D11	right	0	0	0
+337	MotorSpeed_text	label	1112	257	96	31	1	255	电机转速		27	default	#080D11	right	0	0	0
+337	MotorSpeed_unit	label	1060	262	50	24	1	255	rpm		20	Montserrat_Medium	#080D11	right	0	0	0
+337	MotorSpeed_data	label	1008	287	200	50	1	255	0		46	Montserrat_Semi_Bold	#080D11	right	0	0	0
+337	MiSide3L	image	72	240	250	8	1	255		MiSide	18	default	#444444	center	0	0	0
+337	MiSide3R	image	958	240	250	8	1	255		MiSide	18	default	#444444	center	0	0	0
 0	MusicPage	view	0	0	1280	480	0	255			18	default	#444444	center	0	0	0
-428	MiSideMusicPageR	image	958	240	250	8	1	255		MiSide	18	default	#444444	center	0	0	0
-428	MusicNone	image	72	138	224	224	1	255		MusicNone1	18	default	#444444	center	0	0	0
-428	MusicOn	view	0	0	1280	480	0	255			18	default	#444444	center	0	0	0
-431	JpegCardL	mutable_image	72	138	224	224	0	255			18	default	#000000	center	0	0	0
-431	MusicFrame	image	72	138	224	224	1	255		MusicFrame1	18	default	#444444	center	0	0	0
-431	MusicT1	label	922	157	286	38	1	255			34	default	#FFFFFF	right	0	0	0
-431	MusicT2	label	922	197	286	38	1	255	歌曲名称		34	default	#FFFFFF	right	0	0	0
-431	MusicArtist	label	922	259	286	30	1	255	歌手		26	default	#8D939C	right	0	0	0
-428	MusicOff	view	0	0	1280	480	1	255			18	default	#444444	center	0	0	0
-437	MusicIdle	label	958	199	250	36	1	255	暂未播放		32	default	#8D939C	right	0	0	0
+352	MiSideMusicPageR	image	958	240	250	8	1	255		MiSide	18	default	#444444	center	0	0	0
+352	MusicNone	image	72	138	224	224	1	255		MusicNone1	18	default	#444444	center	0	0	0
+352	MusicOn	view	0	0	1280	480	0	255			18	default	#444444	center	0	0	0
+355	JpegCardL	mutable_image	72	138	224	224	0	255			18	default	#000000	center	0	0	0
+355	MusicFrame	image	72	138	224	224	1	255		MusicFrame1	18	default	#444444	center	0	0	0
+355	MusicT1	label	922	157	286	38	1	255			34	default	#FFFFFF	right	0	0	0
+355	MusicT2	label	922	197	286	38	1	255	歌曲名称		34	default	#FFFFFF	right	0	0	0
+355	MusicArtist	label	922	259	286	30	1	255	歌手		26	default	#8D939C	right	0	0	0
+352	MusicOff	view	0	0	1280	480	1	255			18	default	#444444	center	0	0	0
+361	MusicIdle	label	958	199	250	36	1	255	暂未播放		32	default	#8D939C	right	0	0	0
 0	MapPage	view	0	0	1280	480	0	255			18	default	#444444	center	0	0	0
-439	MiSideMapPageL	image	72	240	250	8	1	255		MiSide	18	default	#444444	center	0	0	0
-439	MiSideMapPageR	image	958	240	250	8	1	255		MiSide	18	default	#444444	center	0	0	0
-439	MapOn	view	0	0	1280	480	0	255			18	default	#444444	center	0	0	0
-442	MapSign	image	159	144	76	76	1	255		MapSign	18	default	#444444	center	0	0	0
-442	MapLimit	label	165	162	64	41	1	255	60		37	Montserrat_Semi_Bold	#111111	center	0	0	0
-442	MapRoad	label	52	257	290	33	1	255	当前道路		29	default	#FFFFFF	center	0	0	0
-442	MapLimitT	label	97	295	200	26	1	255	当前道路限速		22	default	#8D939C	center	0	0	0
-442	MapArrow	image	944	130	96	96	1	255		NavArrow_rightW1	18	default	#444444	center	0	0	0
-442	MapDist	label	1040	180	120	60	1	255	300		56	Montserrat_Semi_Bold	#FFFFFF	right	0	0	0
-442	MapDistU	label	1167	205	46	28	1	255	米		24	default	#8D939C	left	0	0	0
-442	MapNext	label	918	257	290	33	1	255	进入下一条道路		29	default	#FFFFFF	right	0	0	0
-442	MapRemain	label	918	295	290	26	1	255	剩余 12.6 公里 · 25 分钟		22	default	#8D939C	right	0	0	0
-442	MapEta	label	918	323	290	26	1	255	预计 10:53 到达		22	default	#8D939C	right	0	0	0
-442	MapBar	view	958	241	12	5	0	255			18	default	#2F8DFF	center	0	0	2
-442	MapMark	image	958	232	24	22	0	255		MapMark	18	default	#444444	center	0	0	0
-439	MapOff	view	0	0	1280	480	1	255			18	default	#444444	center	0	0	0
-455	MapIdleL	label	72	199	250	36	1	255	暂未开启导航		32	default	#8D939C	left	0	0	0
-455	MapIdleR	label	958	199	250	36	1	255	暂未开启导航		32	default	#8D939C	right	0	0	0
+363	MiSideMapPageL	image	72	240	250	8	1	255		MiSide	18	default	#444444	center	0	0	0
+363	MiSideMapPageR	image	958	240	250	8	1	255		MiSide	18	default	#444444	center	0	0	0
+363	MapOn	view	0	0	1280	480	0	255			18	default	#444444	center	0	0	0
+366	MapSign	image	159	144	76	76	1	255		MapSign	18	default	#444444	center	0	0	0
+366	MapLimit	label	165	162	64	41	1	255	60		37	Montserrat_Semi_Bold	#111111	center	0	0	0
+366	MapRoad	label	52	257	290	33	1	255	当前道路		29	default	#FFFFFF	center	0	0	0
+366	MapLimitT	label	97	295	200	26	1	255	当前道路限速		22	default	#8D939C	center	0	0	0
+366	MapArrow	image	944	130	96	96	1	255		NavArrow_rightW1	18	default	#444444	center	0	0	0
+366	MapDist	label	1040	180	120	60	1	255	300		56	Montserrat_Semi_Bold	#FFFFFF	right	0	0	0
+366	MapDistU	label	1167	205	46	28	1	255	米		24	default	#8D939C	left	0	0	0
+366	MapNext	label	918	257	290	33	1	255	进入下一条道路		29	default	#FFFFFF	right	0	0	0
+366	MapRemain	label	918	295	290	26	1	255	剩余 12.6 公里 · 25 分钟		22	default	#8D939C	right	0	0	0
+366	MapEta	label	918	323	290	26	1	255	预计 10:53 到达		22	default	#8D939C	right	0	0	0
+366	MapBar	view	958	241	12	5	0	255			18	default	#2F8DFF	center	0	0	2
+366	MapMark	image	958	232	24	22	0	255		MapMark	18	default	#444444	center	0	0	0
+363	MapOff	view	0	0	1280	480	1	255			18	default	#444444	center	0	0	0
+379	MapIdleL	label	72	199	250	36	1	255	暂未开启导航		32	default	#8D939C	left	0	0	0
+379	MapIdleR	label	958	199	250	36	1	255	暂未开启导航		32	default	#8D939C	right	0	0	0
 0	subpage3PHEV	view	0	0	1280	480	0	255			18	default	#444444	center	0	0	0
-458	Page3_AvgEngConsp_ICON	label	22	80	181	40	1	153	近50km平均能耗		25	default	#080D11	left	0	0	0
-458	Page3_AvgEngConsp_BatText	label	72	161	144	31	1	255	近50km电耗		27	default	#080D11	left	0	0	0
-458	Page3_AvgEngConsp_BatUnit	label	218	166	112	24	1	255	kW·h/100km		20	Montserrat_Medium	#080D11	left	0	0	0
-458	Page3_AvgEngConsp_BatDat	label	72	193	200	50	1	255	0.0		46	Montserrat_Semi_Bold	#080D11	left	0	0	0
-458	Page3_AvgEngConsp_FuelText	label	72	257	144	31	1	255	近50km油耗		27	default	#080D11	left	0	0	0
-458	Page3_AvgEngConsp_FuelUnit	label	218	262	112	24	1	255	L/100km		20	Montserrat_Medium	#080D11	left	0	0	0
-458	Page3_AvgEngConsp_FuelDat	label	72	287	200	50	1	255	0.0		46	Montserrat_Semi_Bold	#080D11	left	0	0	0
-458	Page3_AvgEngConsp_Text	label	22	194	84	40	1	153	综合		25	default	#080D11	left	0	0	0
-458	Page3_AvgEngConsp_Unit	label	151	202	89	24	1	153	L/100km		24	Montserrat_Regular	#080D11	left	0	0	0
-458	Page3_AvgEngConsp_Dat	label	68	198	80	32	1	255	0.0		28	Montserrat_Regular	#080D11	center	0	0	0
+382	Page3_AvgEngConsp_ICON	label	1280	0	16	16	0	153	近50km平均能耗		25	default	#080D11	left	0	0	0
+382	Page3_AvgEngConsp_BatText	label	1280	0	16	16	0	255	电耗		25	default	#080D11	left	0	0	0
+382	Page3_AvgEngConsp_BatUnit	label	1280	0	16	16	0	255	kW·h/100km		24	Montserrat_Regular	#080D11	left	0	0	0
+382	Page3_AvgEngConsp_BatDat	label	1046	180	90	34	1	255	14.3		30	Montserrat_Semi_Bold	#080D11	left	0	0	0
+382	Page3_AvgEngConsp_FuelText	label	1280	0	16	16	0	255	油耗		25	default	#080D11	left	0	0	0
+382	Page3_AvgEngConsp_FuelUnit	label	1280	0	16	16	0	255	L/100km		24	Montserrat_Regular	#080D11	left	0	0	0
+382	Page3_AvgEngConsp_FuelDat	label	1132	180	88	34	1	255	4.6		30	Montserrat_Semi_Bold	#080D11	left	0	0	0
+382	Page3_AvgEngConsp_Text	label	1280	0	16	16	0	255	综合		25	default	#080D11	left	0	0	0
+382	Page3_AvgEngConsp_Unit	label	1280	0	16	16	0	255	L/100km		24	Montserrat_Regular	#080D11	left	0	0	0
+382	Page3_AvgEngConsp_Dat	label	957	172	88	48	1	255	5.2		44	Montserrat_Semi_Bold	#080D11	left	0	0	0
+382	MiFlow	view	0	0	1280	480	1	255			18	default	#444444	center	0	0	0
+393	EngyFlwCarMod	image	1280	0	16	16	0	255		EngyFlwCarMod1	18	default	#444444	center	0	0	0
+393	EngyTransCar	image	1280	0	16	16	0	255			18	default	#444444	center	0	0	0
+393	EngyFlwWheel	image	72	152	250	180	1	255		EngyFlwWheel_Work1	18	default	#444444	center	0	0	0
+393	EngyFlwEngine	image	1280	0	16	16	0	255		EngyFlwEngine_Work	18	default	#444444	center	0	0	0
+393	EngyFlwBat_NotWork	image	1280	0	16	16	0	255			18	default	#444444	center	0	0	0
+393	EngyFlwBat_Bg	image	1280	0	16	16	0	255		EngyFlwBat_Bg	18	default	#444444	center	0	0	0
+393	EngyFlwBatSoc_bar	progress_bar	169	307	53	20	1	255			18	default	#000000	center	0	0	0
+393	EngyFlwBat_HighLight	image	1280	0	16	16	0	255		EngyFlwBat_HighLight	18	default	#444444	center	0	0	0
+393	EngyFlwBg	image	72	142	250	196	1	255		EngyFlwBg5	18	default	#444444	center	0	0	0
+393	EngyFlwAni_NotArrowsH	image	105	235	184	13	0	255			18	default	#444444	center	0	0	0
+393	EngyFlwAni_ArrowsH	image	105	235	184	13	0	255		EngyFlwAni_ArrowsH1	18	default	#444444	center	0	0	0
+393	EngyFlwAni_UpV	image	191	184	12	53	0	255		EngyFlwAni_UpV1	18	default	#444444	center	0	0	0
+393	EngyFlwAni_DownNotArrowsV	image	191	244	12	52	0	255		EngyFlwAni_DownNotArrowsV1	18	default	#444444	center	0	0	0
+393	EngyFlwAni_DownArrowsV	image	191	244	12	44	0	255			18	default	#444444	center	0	0	0
+393	EngyFlwAni6_V	image	191	184	12	104	0	255			18	default	#444444	center	0	0	0
+393	EngyFlwCoupler	image	183	227	28	29	0	255			18	default	#444444	center	0	0	0
 0	subpage4PHEV	view	60	106	380	330	0	255			18	default	#444444	center	0	0	0
-469	Page4_AvgEngConsp_ICON	label	22	80	181	40	1	153	累计平均能耗		25	default	#080D11	left	0	0	0
-469	Page4_AvgEngConsp_BatText	label	22	118	84	40	1	153	电耗		25	default	#080D11	left	0	0	0
-469	Page4_AvgEngConsp_BatUnit	label	151	126	129	24	1	153	kW·h/100km		24	Montserrat_Regular	#080D11	left	0	0	0
-469	Page4_AvgEngConsp_BatDat	label	68	122	80	32	1	255	0.0		28	Montserrat_Regular	#080D11	center	0	0	0
-469	Page4_AvgEngConsp_FuelText	label	22	156	84	40	1	153	油耗		25	default	#080D11	left	0	0	0
-469	Page4_AvgEngConsp_FuelUnit	label	151	164	88	24	1	153	L/100km		24	Montserrat_Regular	#080D11	left	0	0	0
-469	Page4_AvgEngConsp_FuelDat	label	68	160	80	32	1	255	0.0		28	Montserrat_Regular	#080D11	center	0	0	0
-469	Page4_AvgEngConsp_Text	label	22	194	84	40	1	153	综合		25	default	#080D11	left	0	0	0
-469	Page4_AvgEngConsp_Unit	label	151	202	89	24	1	153	L/100km		24	Montserrat_Regular	#080D11	left	0	0	0
-469	Page4_AvgEngConsp_Dat	label	68	198	80	32	1	255	0.0		28	Montserrat_Regular	#080D11	center	0	0	0
+410	Page4_AvgEngConsp_ICON	label	22	80	181	40	1	153	累计平均能耗		25	default	#080D11	left	0	0	0
+410	Page4_AvgEngConsp_BatText	label	22	118	84	40	1	153	电耗		25	default	#080D11	left	0	0	0
+410	Page4_AvgEngConsp_BatUnit	label	151	126	129	24	1	153	kW·h/100km		24	Montserrat_Regular	#080D11	left	0	0	0
+410	Page4_AvgEngConsp_BatDat	label	68	122	80	32	1	255	0.0		28	Montserrat_Regular	#080D11	center	0	0	0
+410	Page4_AvgEngConsp_FuelText	label	22	156	84	40	1	153	油耗		25	default	#080D11	left	0	0	0
+410	Page4_AvgEngConsp_FuelUnit	label	151	164	88	24	1	153	L/100km		24	Montserrat_Regular	#080D11	left	0	0	0
+410	Page4_AvgEngConsp_FuelDat	label	68	160	80	32	1	255	0.0		28	Montserrat_Regular	#080D11	center	0	0	0
+410	Page4_AvgEngConsp_Text	label	22	194	84	40	1	153	综合		25	default	#080D11	left	0	0	0
+410	Page4_AvgEngConsp_Unit	label	151	202	89	24	1	153	L/100km		24	Montserrat_Regular	#080D11	left	0	0	0
+410	Page4_AvgEngConsp_Dat	label	68	198	80	32	1	255	0.0		28	Montserrat_Regular	#080D11	center	0	0	0
 0	subpage5PHEV	view	0	0	1280	480	0	255			18	default	#444444	center	0	0	0
-480	Page5_PowerPct_Text	label	22	118	90	40	1	153	输出功率		25	default	#080D11	left	0	0	0
-480	Page5_PowerPct_Unit	label	203	126	34	24	1	153	%		24	Montserrat_Regular	#080D11	left	0	0	0
-480	Page5_PowerPct_Dat	label	113	122	88	32	1	255	0		28	Montserrat_Regular	#080D11	center	0	0	0
-480	Page5_TotalRange_Text	label	1134	161	74	31	1	255	总续航		27	default	#080D11	right	0	0	0
-480	Page5_TotalRange_Unit	label	1082	166	50	24	1	255	km		20	Montserrat_Medium	#080D11	right	0	0	0
-480	Page5_TotalRange_Dat	label	1008	193	200	50	1	255	0		46	Montserrat_Semi_Bold	#080D11	right	0	0	0
-480	Page5_HEVOdo_Text	label	1109	257	99	31	1	255	HEV里程		27	default	#080D11	right	0	0	0
-480	Page5_HEVOdo_Unit	label	1057	262	50	24	1	255	km		20	Montserrat_Medium	#080D11	right	0	0	0
-480	Page5_HEVOdo_Dat	label	1008	287	200	50	1	255	0		46	Montserrat_Semi_Bold	#080D11	right	0	0	0
+421	Page5_PowerPct_Text	label	1280	0	16	16	0	255	输出功率		25	default	#080D11	left	0	0	0
+421	Page5_PowerPct_Unit	label	1280	0	16	16	0	255	%		24	Montserrat_Regular	#080D11	left	0	0	0
+421	Page5_PowerPct_Dat	label	957	272	88	48	1	255	17		44	Montserrat_Semi_Bold	#080D11	left	0	0	0
+421	Page5_TotalRange_Text	label	1280	0	16	16	0	255	总续航		25	default	#080D11	left	0	0	0
+421	Page5_TotalRange_Unit	label	1280	0	16	16	0	255	km		24	Montserrat_Regular	#080D11	left	0	0	0
+421	Page5_TotalRange_Dat	label	1046	280	86	34	1	255	648		30	Montserrat_Semi_Bold	#080D11	left	0	0	0
+421	Page5_HEVOdo_Text	label	1280	0	16	16	0	255	HEV里程		25	default	#080D11	left	0	0	0
+421	Page5_HEVOdo_Unit	label	1280	0	16	16	0	255	km		24	Montserrat_Regular	#080D11	left	0	0	0
+421	Page5_HEVOdo_Dat	label	1132	280	88	34	1	255	2864		30	Montserrat_Semi_Bold	#080D11	left	0	0	0
+421	MiHevT	image	956	130	256	204	1	255		MiHevT1	18	default	#444444	center	0	0	0
 0	subpage6PHEV	view	60	106	380	330	0	255			18	default	#444444	center	0	0	0
-490	EngyFlwCarMod	image	18	-3	310	306	1	255			18	default	#444444	center	0	0	0
-490	EngyTransCar	image	18	-3	310	306	0	255			18	default	#444444	center	0	0	0
-490	EngyFlwWheel	image	73	128	200	72	1	255			18	default	#444444	center	0	0	0
-490	EngyFlwEngine	image	136	46	74	46	1	255			18	default	#444444	center	0	0	0
-490	EngyFlwBat_NotWork	image	115	234	117	52	0	255			18	default	#444444	center	0	0	0
-490	EngyFlwBat_Bg	image	115	234	117	52	1	255			18	default	#444444	center	0	0	0
-490	EngyFlwBatSoc_bar	progress_bar	119	236	109	44	1	255			18	default	#000000	center	0	0	0
-490	EngyFlwBat_HighLight	image	115	234	117	52	1	255			18	default	#444444	center	0	0	0
-490	EngyFlwBg	image	99	89	148	150	1	255			18	default	#444444	center	0	0	0
-490	EngyFlwAni_NotArrowsH	image_animation	102	159	142	10	0	255			18	default	#444444	center	0	0	0
-490	EngyFlwAni_ArrowsH	image_animation	102	159	142	10	0	255			18	default	#444444	center	0	0	0
-490	EngyFlwAni_UpV	image_animation	169	92	9	66	0	255			18	default	#444444	center	0	0	0
-490	EngyFlwAni_DownNotArrowsV	image_animation	168	171	10	65	0	255			18	default	#444444	center	0	0	0
-490	EngyFlwAni_DownArrowsV	image_animation	168	171	10	65	0	255			18	default	#444444	center	0	0	0
-490	EngyFlwAni6_V	image_animation	169	91	9	123	0	255			18	default	#444444	center	0	0	0
-490	EngyFlwCoupler	image	159	151	28	30	0	255			18	default	#444444	center	0	0	0
 0	RollingSwitch	view	61	351	282	60	0	255			18	default	#444444	center	0	0	0
-507	RollingSwitchBg	image	0	0	282	60	1	255			18	default	#444444	center	0	0	0
-507	TRollingSwitchText	label	24	10	210	30	1	255	上下滚动切换显示		25	default	#080D11	center	0	0	0
+433	RollingSwitchBg	image	0	0	282	60	1	255			18	default	#444444	center	0	0	0
+433	TRollingSwitchText	label	24	10	210	30	1	255	上下滚动切换显示		25	default	#080D11	center	0	0	0
 0	Log_Popups	view	484	378	312	48	0	127			18	default	#FAFDFF	center	0	0	15
-510	Log_PopupsText	label	0	0	312	48	1	255	U盘读取Log完成		25	default	#080D11	center	0	0	0
+436	Log_PopupsText	label	0	0	312	48	1	255	U盘读取Log完成		25	default	#080D11	center	0	0	0
 0	ICON_HoodOpen	image	116	96	40	40	0	255		ICON_HoodOpen	18	default	#444444	center	0	0	0
 0	ICON_TrailDoorOpen	image	160	96	40	40	0	255		ICON_TrailDoorOpen	18	default	#444444	center	0	0	0
 0	ICON_WaterOverheat	image	204	96	40	40	0	255		ICON_WaterTemp	18	default	#444444	center	0	0	0
@@ -517,9 +443,16 @@
 0	ICON_GPF	image	292	96	40	40	0	255		ICON_GPF	18	default	#444444	center	0	0	0
 0	ICON_EngineFault	image	336	96	40	40	0	255		ICON_EngineFault	18	default	#444444	center	0	0	0
 0	ICON_EngOilPrs	image	380	96	40	40	0	255		ICON_LubeOilPress	18	default	#444444	center	0	0	0
+0	MiFuel	view	0	0	1280	480	0	255			18	default	#444444	center	0	0	0
+445	MiFuelPct	label	1018	434	44	31	1	255	62		27	Montserrat_Semi_Bold	#FFFFFF	right	0	0	0
+445	MiFuelPctU	label	1059	439	20	24	1	255	%		20	Montserrat_Medium	#FFFFFF	right	0	0	0
+445	FuelOil_ICON	image	1086	441	20	16	1	255		FuelOil_ICON1	18	default	#444444	center	0	0	0
+445	FuelOil_bar	progress_bar	942	461	164	8	1	255	0%	FuelOil_bg1	18	default	#000000	center	0	1	0
+445	FuelOilRange_dat	label	942	438	46	25	1	255	536		21	Montserrat_Semi_Bold	#080D11	left	0	0	0
+445	FuelOilRange_unit	label	978	442	28	20	1	255	km		16	Montserrat_Medium	#080D11	left	0	0	0
 0	ODO_text	label	0	476	1	1	0	153	总计里程		25	default	#080D11	left	0	0	0
-0	ODO_unit	label	101	447	30	21	1	153	km		17	Montserrat_Medium	#080D11	left	0	0	0
+0	ODO_unit	label	101	447	30	21	1	255	km		17	Montserrat_Medium	#080D11	left	0	0	0
 0	ODO_data	label	4	439	92	30	1	255	21560		26	Montserrat_Semi_Bold	#080D11	right	0	0	0
 0	MiTabs	image	508	437	264	34	1	255		SubpageNum5_1_1	18	default	#444444	center	0	0	0
-0	ModeText	label	1185	440	70	28	1	255	标准		24	default	#4D93FF	center	0	0	0
-0	ModeLine	view	1200	469	40	3	1	255			18	default	#2B7BFF	center	0	0	1
+0	ModeText	label	1158	436	70	28	1	255	标准		24	default	#4D93FF	center	0	0	0
+0	ModeLine	view	1173	464	40	3	1	255			18	default	#2B7BFF	center	0	0	1

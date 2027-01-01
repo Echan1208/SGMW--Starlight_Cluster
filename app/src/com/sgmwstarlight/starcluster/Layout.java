@@ -12,8 +12,10 @@ final class Layout {
     static final class Item {
         String name, type, text, image, font, color, nightColor, dayColor, align;
         int parent, x, y, w, h, size, alpha, radius;
+        /** 上一层元素 */
+        Item up;
         boolean shown, vertical, reverse;
-        int index;
+
         /** 警示灯、辅助驾驶提示、弹窗、车速、挡位：只许挪动，不许隐藏或调淡 */
         boolean protectedItem() { return name.startsWith("ICON_") || name.startsWith("ADAS_") || name.contains("Popups") || name.equals("Speed_dat") || name.equals("MainGear") || name.startsWith("Bg_Mask") || name.startsWith("radar_") || name.startsWith("BatSoc_") || name.equals("driving_page"); }
     }
@@ -23,8 +25,9 @@ final class Layout {
         boolean empty() { return rect == null && size == null && alpha == null && color == null && text == null && show == null; }
     }
 
-    final List<Item> items = new ArrayList<>();
-    final Map<String, Item> byName = new LinkedHashMap<>();
+    /** 正在用的那一套（见 bottom）的全部元素 */
+    volatile List<Item> items = new ArrayList<>();
+    volatile Map<String, Item> byName = new LinkedHashMap<>();
     final Map<String, Edit> edits = Collections.synchronizedMap(new TreeMap<>());
 
     /** 夜间主题。仪表换主题时会自己改文字颜色，预览和“恢复颜色”要跟着 */
@@ -35,7 +38,7 @@ final class Layout {
     volatile boolean adas;
     /** 辅助驾驶版位置不同的几个元素：另一版的位置和图片（切换时和现在的对调） */
     private static final class Other { Item item; int[] rect; String[] image; }
-    private final List<Other> others = new ArrayList<>();
+    private List<Other> others = new ArrayList<>();
     void parseAdas(String tsv) {
         for (String line : tsv.split("\n")) {
             String[] c = line.split("\t", -1);
@@ -48,6 +51,7 @@ final class Layout {
         }
     }
     void setAdas(boolean on) {
+        if (spare != null) spare.setAdas(on);
         if (on == adas) return;
         adas = on;
         for (Other o : others) {
@@ -67,13 +71,62 @@ final class Layout {
             if (o.image != null) o.image = pic;
         }
     }
+
+    // ---- 新旧两代固件的布局 ----
+    /** 第 14 版固件起：电量和油量在底栏，混动电能页有能量流图。更早的固件用原来那一套（assets/old） */
+    static final int BOTTOM_SINCE = 14;
+    private static final String TAG = "layout\t14";
+    /** 现在用的是不是第 14 版起的布局。由回执告诉，App 记住上次连的是哪种 */
+    volatile boolean bottom = true;
+    /** 暂时不用的另一套 */
+    private Layout spare;
+    /** 两套布局各存一份调整：0 旧固件，1 第 14 版起；null 表示还没有自己的一份 */
+    final String[] kept = new String[2];
+
+    /** 读入两套布局。file：给出文件名，返回内容 */
+    static Layout load(java.util.function.Function<String, String> file) {
+        Layout[] l = new Layout[2];
+        for (int k = 0; k < 2; k++) {
+            String dir = k == 0 ? "old/" : "";
+            l[k] = parse(file.apply(dir + "layout.tsv"));
+            l[k].parseScenes(file.apply(dir + "scenes.tsv"));
+            l[k].parseAdas(file.apply(dir + "adas.tsv"));
+        }
+        l[1].spare = l[0];
+        return l[1];
+    }
+    private void swap() {
+        List<Item> i = items; items = spare.items; spare.items = i;
+        Map<String, Item> n = byName; byName = spare.byName; spare.byName = n;
+        Map<String, Map<Item, Row>> s = scenes; scenes = spare.scenes; spare.scenes = s;
+        List<Other> o = others; others = spare.others; spare.others = o;
+        bottom = !bottom;
+    }
+    /** App 刚打开时：上次连的是哪种固件，两套布局存过的调整 */
+    void begin(boolean on, String old, String now) {
+        kept[0] = old; kept[1] = now;
+        if (spare != null && on != bottom) swap();
+        take();
+    }
+    /** 换成另一代固件的布局，调整也换成那一套自己的。那一套还没有存过时，从现在这份带过去 */
+    void setBottom(boolean on) {
+        if (spare == null || on == bottom) return;
+        kept[bottom ? 1 : 0] = save();
+        swap();
+        take();
+    }
+    private void take() {
+        String own = kept[bottom ? 1 : 0], other = kept[bottom ? 0 : 1];
+        restore(own != null ? own : other != null ? other : "");
+    }
+
     String baseColor(Item i) { return baseColor(i, night); }
     private static String baseColor(Item i, boolean night) { String c = night ? i.nightColor : i.dayColor; return c != null ? c : i.color; }
 
     /** 一页画面里某个元素当时的样子（由真正的仪表程序在模拟器里画出来后导出） */
     static final class Row { Item item; int x, y, w, h, alpha; float value; String text, image, fill, color; }
     /** 画面名（home、tyre、power、music、map，另有 sport、boost 两种状态）+ n 夜间 / d 白天；混动车的后面再加 h */
-    final Map<String, Map<Item, Row>> scenes = new LinkedHashMap<>();
+    volatile Map<String, Map<Item, Row>> scenes = new LinkedHashMap<>();
     /** 五个页面，顺序和仪表上的页码一致 */
     static final String[][] SCENES = {{"home", "主页"}, {"tyre", "轮胎"}, {"power", "电能"}, {"music", "音乐"}, {"map", "地图"}};
 
@@ -84,9 +137,11 @@ final class Layout {
     private static void section(String name, String scene) { SECTIONS.put(name, scene); }
     private static void group(String section, String name, String... widgets) { GROUPS.put(name, widgets); SECTION_OF.put(name, section); }
     static String sectionOf(String group) { return SECTION_OF.get(group); }
-    private static final java.util.Set<String> ONLY_EV = new java.util.HashSet<>(), ONLY_HYBRID = new java.util.HashSet<>();
-    /** 这一项在这种车的仪表上有没有 */
-    static boolean fits(String group, boolean hybrid) { return !(hybrid ? ONLY_EV : ONLY_HYBRID).contains(group); }
+    private static final java.util.Set<String> ONLY_EV = new java.util.HashSet<>(), ONLY_HYBRID = new java.util.HashSet<>(), ONLY_OLD = new java.util.HashSet<>(), ONLY_NEW = new java.util.HashSet<>();
+    /** 这一项在这辆车现在的仪表上有没有：分纯电和混动，也分新旧固件 */
+    boolean fits(String group) { return !(hybrid ? ONLY_EV : ONLY_HYBRID).contains(group) && !(bottom ? ONLY_OLD : ONLY_NEW).contains(group); }
+    /** 名称和单位画在同一张底图上，数字单独放大会压到旁边 */
+    static boolean sizeLocked(String group) { return "能耗与里程".equals(group); }
     /** 颜色由仪表按模式自己定，改了也会被马上改回去 */
     static boolean colorLocked(String group) { return "驾驶模式".equals(group) || "EV/HEV 标识".equals(group); }
     static {
@@ -98,7 +153,7 @@ final class Layout {
         group(c, "车辆模型", "radar_D");
         group(c, "模式氛围光", "DriveMode_EV", "DriveMode_PHEV");
         group(c, "电量与续航", "BatterySoc_ICON", "BatSoc_dat", "BatSoc_unit", "BatRange_dat", "BatRange_unit", "BatSoc_bar");
-        group(c, "油量与续航", "FuelOil_ICON", "FuelOilRange_dat", "FuelOilRange_unit", "FuelOil_bar");
+        group(c, "油量与续航", "FuelOil_ICON", "MiFuelPct", "MiFuelPctU", "FuelOilRange_dat", "FuelOilRange_unit", "FuelOil_bar");
         group(c, "EV/HEV 标识", "ICON_EVorHEV");
         group(c, "时间", "ClockTime");
         group(c, "总里程", "ODO_data", "ODO_unit");
@@ -113,7 +168,10 @@ final class Layout {
         String[][] e = {{"功率占比", "PowerPct"}, {"电压", "Voltage"}, {"电流", "Current"}, {"电机转速", "MotorSpeed"}};
         for (String[] q : e) { group(c, q[0], q[1] + "_text", q[1] + "_unit", q[1] + "_data"); ONLY_EV.add(q[0]); }
         String[][] p = {{"近50km电耗", "Page3_AvgEngConsp_Bat"}, {"近50km油耗", "Page3_AvgEngConsp_Fuel"}, {"总续航", "Page5_TotalRange_"}, {"HEV里程", "Page5_HEVOdo_"}};
-        for (String[] q : p) { group(c, q[0], q[1] + "Text", q[1] + "Unit", q[1] + "Dat"); ONLY_HYBRID.add(q[0]); }
+        for (String[] q : p) { group(c, q[0], q[1] + "Text", q[1] + "Unit", q[1] + "Dat"); ONLY_HYBRID.add(q[0]); ONLY_OLD.add(q[0]); }
+        group(c, "能量流图", "MiFlow");
+        group(c, "能耗与里程", "MiHevT", "Page3_AvgEngConsp_Dat", "Page3_AvgEngConsp_BatDat", "Page3_AvgEngConsp_FuelDat", "Page5_PowerPct_Dat", "Page5_TotalRange_Dat", "Page5_HEVOdo_Dat");
+        for (String q : new String[]{"能量流图", "能耗与里程"}) { ONLY_HYBRID.add(q); ONLY_NEW.add(q); }
         ONLY_HYBRID.add("油量与续航"); ONLY_HYBRID.add("EV/HEV 标识");
         c = "音乐页";
         group(c, "专辑封面", "JpegCardL", "MusicFrame", "MusicNone");
@@ -143,7 +201,6 @@ final class Layout {
             if (line.isEmpty()) continue;
             String[] c = line.split("\t", -1);
             Item i = new Item();
-            i.index = l.items.size();
             i.parent = Integer.parseInt(c[0]); i.name = c[1]; i.type = c[2];
             i.x = Integer.parseInt(c[3]); i.y = Integer.parseInt(c[4]); i.w = Integer.parseInt(c[5]); i.h = Integer.parseInt(c[6]);
             i.shown = c[7].equals("1"); i.alpha = Integer.parseInt(c[8]); i.text = c[9]; i.image = c[10];
@@ -155,6 +212,7 @@ final class Layout {
             l.items.add(i);
             l.byName.put(i.name, i);
         }
+        for (Item i : l.items) i.up = i.parent < 0 ? null : l.items.get(i.parent);
         return l;
     }
 
@@ -208,7 +266,18 @@ final class Layout {
     }
     boolean shown(Item i) { Edit e = edits.get(i.name); return e != null && e.show != null ? e.show : i.shown; }
     /** 元素在屏幕上的左上角（父元素位置也算进去） */
-    int[] origin(Item i) { int x = 0, y = 0; for (int p = i.parent; p >= 0; p = items.get(p).parent) { int[] r = rect(items.get(p)); x += r[0]; y += r[1]; } return new int[]{x, y}; }
+    int[] origin(Item i) { int x = 0, y = 0; for (Item p = i.up; p != null; p = p.up) { int[] r = rect(p); x += r[0]; y += r[1]; } return new int[]{x, y}; }
+    /** 第 14 版起，仪表自己把电量的“%”和油量续航的“km”摆在数字后面，数字变长变短、放大缩小都跟着走。算法和固件里的 follow 一样；不归它管的返回 -1 */
+    int follow(Item unit, String digits) {
+        boolean soc = unit.name.equals("BatSoc_unit");
+        if (!bottom || !soc && !unit.name.equals("FuelOilRange_unit")) return -1;
+        int s = 0;
+        for (int k = 0; k < digits.length(); k++) { int c = digits.charAt(k) - '0'; s += c >= 0 && c < 10 ? WIDTH[c] : 372; }
+        int[] r = rect(byName.get(soc ? "BatSoc_dat" : "FuelOilRange_dat"));
+        return r[0] + (s * r[3] * (soc ? 710 : 680) + 500000) / 1000000 + (soc ? 1 : 2);
+    }
+    /** 数字 0–9 的宽度，千分之几个字高 */
+    private static final int[] WIDTH = {699, 404, 596, 552, 622, 589, 627, 586, 637, 627};
 
     /** 仪表程序对封面位置的限制，超出就不显示 */
     private static final int COVER_RIGHT = 480, COVER_TOP = 96;
@@ -230,7 +299,7 @@ final class Layout {
     boolean changed(String group) { for (String n : GROUPS.get(group)) if (edits.containsKey(n)) return true; return false; }
     List<Item> group(String g) {
         List<Item> l = new ArrayList<>();
-        if (g != null) for (String n : GROUPS.get(g)) if (!n.equals(hybrid ? "DriveMode_EV" : "DriveMode_PHEV")) l.add(byName.get(n));   // 两种车的氛围光是两个元素，只取这辆车用的
+        if (g != null) for (String n : GROUPS.get(g)) if (byName.containsKey(n) && !n.equals(hybrid ? "DriveMode_EV" : "DriveMode_PHEV")) l.add(byName.get(n));   // 两种车的氛围光是两个元素，只取这辆车用的；油量百分比旧固件没有
         return l;
     }
     /** 整组一起挪：任何一个碰到边就整组停住，不会挤成一团 */
@@ -282,6 +351,13 @@ final class Layout {
         if (e.show != null) m.put(i.name + "/v", Proto.visible(i.name, e.show));
         return m;
     }
+    /** 只要位置和字号：仪表重开画面后会丢，平时不会自己变 */
+    Map<String, byte[]> places(Item i) {
+        Map<String, byte[]> m = commands(i, false);
+        m.keySet().retainAll(java.util.Arrays.asList(i.name + "/r", i.name + "/s"));
+        return m;
+    }
+    List<String> edited() { synchronized (edits) { return new ArrayList<>(edits.keySet()); } }
     /** 全部调整。onlyVolatile：只取仪表切换日夜主题时会被它自己改回去的那几样 */
     Map<String, byte[]> allCommands(boolean onlyVolatile) {
         Map<String, byte[]> m = new LinkedHashMap<>();
@@ -293,6 +369,7 @@ final class Layout {
 
     String save() {
         StringBuilder b = new StringBuilder();
+        if (bottom && !edits.isEmpty()) b.append(TAG).append('\n');
         synchronized (edits) {
             for (Map.Entry<String, Edit> q : edits.entrySet()) {
                 Edit e = q.getValue();
@@ -305,25 +382,53 @@ final class Layout {
         }
         return b.toString();
     }
-    /** 读回保存的调整；坏行直接跳过 */
+    /** 读回保存的调整；坏行直接跳过。这份调整是在另一代固件上存的时候，只有两代里位置大小都一样的元素才沿用位置和字号，颜色、显隐、深浅照样沿用 */
     void restore(String s) {
         edits.clear();
+        boolean foreign = spare != null && ("\n" + s).contains("\n" + TAG) != bottom;
         for (String line : s.split("\n")) {
             String[] c = line.split("\t");
             if (c.length != 3) continue;
             Item i = byName.get(c[0]);
             if (i == null) continue;
+            Item was = foreign ? spare.byName.get(c[0]) : null;
+            if (foreign && was == null) continue;
             try {
+                if (was != null && !same(i, was) && (c[1].equals("rect") || c[1].equals("size") || c[0].startsWith("Page") && !c[1].equals("color"))) continue;   // 混动电能页的数字换了排法，名称也不再能单独藏
                 switch (c[1]) {
                     case "rect": { String[] q = c[2].split(","); setRect(i, Integer.parseInt(q[0]), Integer.parseInt(q[1]), Integer.parseInt(q[2]), Integer.parseInt(q[3])); break; }
                     case "size": setSize(i, Integer.parseInt(c[2])); break;
-                    case "alpha": setAlpha(i, Integer.parseInt(c[2])); break;
+                    case "alpha": { int v = Integer.parseInt(c[2]); setAlpha(i, was == null || was.alpha < 1 ? v : Math.round((float) v * i.alpha / was.alpha)); break; }
                     case "color": if (c[2].matches("#[0-9A-Fa-f]{6}")) setColor(i, c[2]); break;
                     case "show": setShown(i, Boolean.parseBoolean(c[2])); break;
                     default: break;
                 }
             } catch (RuntimeException ignored) {}
         }
+        if (foreign && bottom) clear();
+        Edit fuel = foreign && bottom ? edits.get("FuelOilRange_dat") : null;      // 油量百分比是新加的，跟着油量续航的颜色和显隐
+        if (fuel != null) for (String n : new String[]{"MiFuelPct", "MiFuelPctU"}) { if (fuel.show != null) setShown(byName.get(n), fuel.show); if (fuel.color != null) setColor(byName.get(n), fuel.color); }
+    }
+    /** 第 14 版起底栏多了电量、油量，驾驶模式也挪了：以前挪到这些地方的别的元素会叠在一起，整组放回原位 */
+    private static final int[][] BAR = {{170, 430, 342, 474}, {938, 430, 1110, 474}, {1154, 430, 1234, 474}};
+    private void clear() {
+        for (String g : GROUPS.keySet()) {
+            boolean hit = false;
+            for (Item i : group(g)) {
+                Edit e = edits.get(i.name);
+                if (e == null || e.rect == null) continue;
+                int[] r = rect(i), o = origin(i);
+                for (int k = 0; k < 3; k++) hit |= (k != 1 || hybrid) && !i.type.equals("view") && o[0] + r[0] < BAR[k][2] && o[0] + r[0] + r[2] > BAR[k][0] && o[1] + r[1] < BAR[k][3] && o[1] + r[1] + r[3] > BAR[k][1];
+            }
+            if (hit) for (Item i : group(g)) { Edit e = edits.get(i.name); if (e != null) { e.rect = null; e.size = null; tidy(i.name); } }
+        }
+    }
+    /** 出厂时在屏幕上的位置、大小、字号都一样 */
+    private static boolean same(Item a, Item b) {
+        int x = 0, y = 0;
+        for (Item p = a; p != null; p = p.up) { x += p.x; y += p.y; }
+        for (Item p = b; p != null; p = p.up) { x -= p.x; y -= p.y; }
+        return x == 0 && y == 0 && a.w == b.w && a.h == b.h && a.size == b.size && a.align.equals(b.align);
     }
     private static int clamp(int v, int lo, int hi) { return Math.max(lo, Math.min(hi, v)); }
 }

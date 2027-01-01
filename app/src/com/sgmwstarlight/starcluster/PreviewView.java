@@ -64,11 +64,16 @@ final class PreviewView extends View {
 
     Bitmap load(String n) {
         if (n.isEmpty()) return null;
+        if (layout.bottom) return file(n);
+        Bitmap b = file("old/" + n);                                          // 旧固件的图有些不一样，先找它自己的
+        return b != null ? b : file(n);
+    }
+    private Bitmap file(String n) {
         if (images.containsKey(n)) return images.get(n);
         Bitmap b = null;
         BitmapFactory.Options o = new BitmapFactory.Options();
         o.inScaled = false;
-        try (InputStream in = getContext().getAssets().open("img/" + n + ".png")) { b = BitmapFactory.decodeStream(in, null, o); } catch (IOException ignored) {}
+        try (InputStream in = getContext().getAssets().open((n.startsWith("old/") ? "old/img/" + n.substring(4) : "img/" + n) + ".png")) { b = BitmapFactory.decodeStream(in, null, o); } catch (IOException ignored) {}
         images.put(n, b);
         return b;
     }
@@ -97,8 +102,9 @@ final class PreviewView extends View {
         c.drawColor(Color.BLACK);
         Set<Layout.Item> chosen = new LinkedHashSet<>(layout.group(group));
         for (Layout.Row r : rows().values()) {
-            boolean off = layout.hidden(r.item);
-            if (off && !chosen.contains(r.item)) continue;
+            boolean off = false, mine = false;             // 整块藏起来时，里面的元素也一起
+            for (Layout.Item i = r.item; i != null; i = i.up) { off |= layout.hidden(i); mine |= chosen.contains(i); }
+            if (off && !mine) continue;
             draw(c, r.item, r, off ? .3f : 1);       // 藏起来的，只在选中时淡淡画出来，方便找回
             chosen.remove(r.item);
         }
@@ -124,13 +130,19 @@ final class PreviewView extends View {
         c.restore();
     }
     /** 在上一层里的位置：用户改过就用改过的，否则用这一页本来的 */
-    private int[] rect(Layout.Item i, Layout.Row r) { return r == null || layout.edits.containsKey(i.name) ? layout.rect(i) : new int[]{r.x, r.y, r.w, r.h}; }
+    private int[] rect(Layout.Item i, Layout.Row r) {
+        int[] q = r == null || layout.edits.containsKey(i.name) ? layout.rect(i) : new int[]{r.x, r.y, r.w, r.h};
+        Layout.Item digits = !layout.bottom ? null : layout.byName.get(i.name.equals("BatSoc_unit") ? "BatSoc_dat" : i.name.equals("FuelOilRange_unit") ? "FuelOilRange_dat" : "");
+        if (digits != null) { Layout.Row d = rows().get(digits); q[0] = layout.follow(i, d != null ? d.text : digits.text); }   // 仪表自己把单位摆在数字后面
+        return q;
+    }
 
     private void draw(Canvas c, Layout.Item i, Layout.Row row, float fade) {
         int[] r = place.containsKey(i.name) ? place.get(i.name) : rect(i, row), o = layout.origin(i);
         Layout.Edit e = layout.edits.get(i.name);
         int x = o[0] + r[0], y = o[1] + r[1], w = r[2], h = r[3];
         int alpha = Math.round((e != null && e.alpha != null ? e.alpha : row != null ? row.alpha : i.alpha) * fade);
+        for (Layout.Item p = i.up; p != null; p = p.up) { Layout.Edit q = layout.edits.get(p.name); if (q != null && q.alpha != null) alpha = alpha * q.alpha / 255; }   // 整块调淡
         String picture = row != null ? row.image : i.image, text = live.get(i.name);
         if (text == null) text = row != null ? row.text : i.text;
         paint.setShader(null);
@@ -157,7 +169,7 @@ final class PreviewView extends View {
                 if (b != null) part(c, b, x, y, Math.min(w, b.getWidth()), Math.min(h, b.getHeight()), 0, 0);
                 if (f == null || row.value <= 0) return;
                 if (i.vertical) { int n = Math.round(h * row.value / 100); part(c, f, x, i.reverse ? y : y + h - n, Math.min(w, f.getWidth()), n, 0, i.reverse ? 0 : f.getHeight() - n); }
-                else part(c, f, x, y, Math.round(w * row.value / 100), Math.min(h, f.getHeight()), 0, 0);
+                else { int n = Math.round(w * row.value / 100); part(c, f, i.reverse ? x + w - n : x, y, n, Math.min(h, f.getHeight()), i.reverse ? Math.max(0, f.getWidth() - n) : 0, 0); }
                 break;
             }
             case "view": {
@@ -198,14 +210,14 @@ final class PreviewView extends View {
         }
         return all;
     }
-    private boolean inside(Layout.Item k, Layout.Item box) { for (int p = k.parent; p >= 0; p = layout.items.get(p).parent) if (p == box.index) return true; return false; }
+    private static boolean inside(Layout.Item k, Layout.Item box) { for (Layout.Item p = k.up; p != null; p = p.up) if (p == box) return true; return false; }
     private void add(Rect all, Layout.Item i, Layout.Row q) { int[] r = rect(i, q), o = layout.origin(i); all.union(o[0] + r[0], o[1] + r[1], o[0] + r[0] + r[2], o[1] + r[1] + r[3]); }
 
     private String hit(float x, float y) {
         String best = null;
         long area = Long.MAX_VALUE;
         for (String g : Layout.GROUPS.keySet()) {
-            if (!Layout.fits(g, layout.hybrid)) continue;
+            if (!layout.fits(g)) continue;
             boolean any = false;
             for (Layout.Item i : layout.group(g)) any |= rows().containsKey(i) && !layout.hidden(i);
             if (!any && !g.equals(group)) continue;

@@ -16,7 +16,7 @@ public class CoverTest {
     static void check(String t, boolean ok, String d) { if (!ok) bad++; System.out.println((ok ? "通过  " : "失败  ") + t + "  " + d); }
     public static void main(String[] a) throws Exception {
         int port = Integer.parseInt(a[5]); String c = a[6]; boolean three = a[7].equals("3");
-        Layout l = Layout.parse(new String(Files.readAllBytes(Paths.get(a[3], "layout.tsv")), StandardCharsets.UTF_8)); l.parseScenes(new String(Files.readAllBytes(Paths.get(a[3], "scenes.tsv")), StandardCharsets.UTF_8));
+        Layout l = Shelf.load(a[3]);
         Tuner t = new Tuner(l, new Texts(Files.readAllBytes(Paths.get(a[3], "glyphs.bin"))), port); t.setTime("21:07"); if (three) l.setRect(l.byName.get("Speed_dat"), 470, 70, 320, 184);   /* 挪过的车速不能被图片设置拉回去 */ if (!c.equals("never")) t.setMusic(true, "歌", "手", new byte[]{1}); t.link.start();
         Process p = new ProcessBuilder(a[0], a[1], a[2]).redirectErrorStream(true).redirectOutput(new File(a[4] + ".log")).start(); PrintStream in = new PrintStream(p.getOutputStream(), true);
         in.print("boot\ninit\ng 2207dd60 1\nhooktick 30\ng 20292c7c 1 1\nlive " + port + " 16 33\ng 20292c7c 1 1\nhooktick 10\necho 联机时\nlog\nhooktick 60\necho 平稳后\nlog\necho 完\npeek 20291c18 1\ndump " + a[4] + "\n"); in.close();   // 模拟器不会解码图片，直接标成“已解码”

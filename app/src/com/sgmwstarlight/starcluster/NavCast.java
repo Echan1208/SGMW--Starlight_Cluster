@@ -9,7 +9,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * 地图导航时对外广播的信息（AUTONAVI_STANDARD_BROADCAST_SEND）。安卓 9 的车机用它。只旁听，不控制导航。不依赖安卓。
+ * 地图导航时对外广播的信息（AUTONAVI_STANDARD_BROADCAST_SEND）。安卓 9 的车机用它。不控制导航。不依赖安卓。
  * 高德地图车机版把每一项分开放；安卓 9 五菱星光的原厂地图把全部内容装在一段叫 DATA_JSON 的文字里。两种都认。
  */
 final class NavCast {
@@ -17,24 +17,44 @@ final class NavCast {
     private static final int GUIDE = 10001, STATE = 10019;
     /** 这么久没有新消息就不再显示：地图可能已经被关掉，来不及说“导航结束”。等红灯时有的地图不发消息，所以留得长一些 */
     private static final long OLD_MS = 180000;
-    private Nav nav;
-    private long at;
-    /** 地图说导航开始了，但还没收到路线信息 */
-    private boolean started;
-    /** 这次导航见过的最长剩余路程；地图不给全程长度时用来算进度 */
-    private int whole;
-    /** 收到过的广播，按种类各留最后一条，给“导航诊断”看 */
+    /** 主动问地图以后，这么久之内收到的算是“答复”：可能是上一次导航留下的旧内容，不能直接当真 */
+    private static final long REPLY_MS = 1500;
+    /** 一种地图的导航。原厂地图（打包）和高德地图（分开放）各记各的：一个说“导航结束”，不能把另一个的收掉 */
+    private static final class Source {
+        Nav nav;
+        long at, heard = Long.MIN_VALUE / 2;
+        /** 地图说导航开始了，但还没收到路线信息 */
+        boolean started;
+        /** 只是答复里的内容，还没证实正在导航 */
+        boolean doubt;
+        /** 这次导航见过的最长剩余路程；地图不给全程长度时用来算进度 */
+        int whole, marks;
+        String was = "";
+        void clear() { nav = null; whole = 0; started = doubt = false; }
+        boolean shown() { return nav != null && !doubt; }
+    }
+    private final Source packed = new Source(), open = new Source();
+    private Source now = open;
+    private long asked = Long.MIN_VALUE / 2;
+    /** 收到过的广播，按格式和种类各留最后一条，给“导航诊断”看 */
     private final Map<String, String> last = new TreeMap<>();
     private final Map<String, Integer> times = new HashMap<>();
+    private final Map<String, Long> when = new HashMap<>();
+    /** 最近的状态变化：时刻和内容 */
+    private final java.util.ArrayDeque<Object[]> states = new java.util.ArrayDeque<>();
 
-    synchronized void take(Map<String, Object> extras, long now) {
+    synchronized void take(Map<String, Object> extras, long t) {
         Map<String, Object> f = open(extras);
         int kind = number(f, "KEY_TYPE", -1), state = number(f, "EXTRA_STATE", number(f, "STATE", -1));
-        note(kind, extras);
-        boolean route = f.containsKey(plain("ROUTE_REMAIN_DIS")) || f.containsKey(plain("ROUTE_REMAIN_DIS_AUTO"));
+        boolean route = f.containsKey(plain("ROUTE_REMAIN_DIS")) || f.containsKey(plain("ROUTE_REMAIN_DIS_AUTO")), box = boxed(extras);
+        Source s = box ? packed : open;
+        s.heard = t;
+        note(box, kind, extras, t);
         if (kind == STATE || kind != GUIDE && !route && state >= 0) {
-            if (state == 2 || state == 9 || state == 12) clear();   // 退出地图、导航结束、模拟导航结束
-            else if (state == 8 || state == 10) { started = true; at = now; }
+            states.add(new Object[]{t, (box ? "原厂 " : "高德 ") + state});
+            if (states.size() > 12) states.poll();
+            if (state == 2 || state == 9 || state == 12) s.clear();   // 退出地图、导航结束、模拟导航结束
+            else if (state == 8 || state == 10) { s.started = true; s.at = t; }
             return;
         }
         if (kind != GUIDE && (kind >= 0 || !route)) return;
@@ -46,35 +66,74 @@ final class NavCast {
         n.remain = remain;
         n.distance = Math.max(0, Math.min(metres(f, "SEG_REMAIN_DIS"), remain));
         n.seconds = Math.max(0, seconds(f, "ROUTE_REMAIN_TIME"));
-        int limit = number(f, "LIMITED_SPEED", 0);
-        n.limit = limit > 0 && limit <= 120 ? limit : 0;
+        n.limit = limit(f);
         n.road = words(f, "CUR_ROAD_NAME");
         n.next = words(f, "NEXT_ROAD_NAME");
-        whole = Math.max(whole, remain);
-        n.done = Math.max(0, Math.max(number(f, "ROUTE_ALL_DIS", 0), whole) - remain);
-        nav = n;
-        at = now;
+        String is = remain + "/" + n.distance + "/" + turn + "/" + n.next;
+        boolean reply = !box && t - asked < REPLY_MS, same = is.equals(s.was);
+        if (reply && same) return;                            // 问一次答一次同样的内容：车没动，或者导航早就结束了
+        s.doubt = reply && !s.shown() && !s.started && (s.nav == null || s.was.isEmpty());   // 头一次答复先记下，内容变了或者地图自己又发了才显示
+        s.was = is;
+        s.whole = Math.max(s.whole, remain);
+        n.done = Math.max(0, Math.max(number(f, "ROUTE_ALL_DIS", 0), s.whole) - remain);
+        s.nav = n;
+        s.at = t;
+        s.marks++;
     }
     /** 正在进行的导航；没有就是 null */
-    synchronized Nav nav(long now) { if ((nav != null || started) && now - at > OLD_MS) clear(); return nav; }
-    synchronized boolean started() { return started && nav == null; }
-    synchronized void clear() { nav = null; whole = 0; started = false; }
+    synchronized Nav nav(long t) {
+        for (Source s : new Source[]{packed, open}) if ((s.nav != null || s.started) && t - s.at > OLD_MS) s.clear();
+        Source other = now == open ? packed : open;
+        // 两个地图都在导航时认定一个，不来回跳；它停了一会儿、另一个还在更新，才换过去
+        if (other.shown() && (!now.shown() || t - now.at > 5000 && t - other.at < 2000)) now = other;
+        return now.shown() ? now.nav : null;
+    }
+    synchronized boolean started() { return !packed.shown() && !open.shown() && (packed.started || open.started); }
+    synchronized void clear() { packed.clear(); open.clear(); }
+    /** 正在用的这条数据是多久以前的、是第几条 */
+    synchronized long age(long t) { return t - now.at; }
+    synchronized String mark() { return (now == open ? "o" : "p") + now.marks; }
+    synchronized boolean boxed() { return now == packed; }
+    /** 刚刚问过高德地图 */
+    synchronized void asked(long t) { asked = t; }
+    /** 高德地图十分钟内发过广播：它正开着，可以放心问，不会把没开的地图叫起来 */
+    synchronized boolean awake(long t) { return t - open.heard < 600000; }
 
     // ---- 诊断 ----
-    private void note(int kind, Map<String, Object> f) {
-        String k = kind < 0 ? "未注明种类" : "" + kind;
+    private void note(boolean box, int kind, Map<String, Object> f, long t) {
+        String k = (box ? "原厂地图 " : "高德地图 ") + (kind < 0 ? "未注明种类" : "" + kind);
         if (last.size() >= 40 && !last.containsKey(k)) return;
         StringBuilder b = new StringBuilder();
         for (Map.Entry<String, Object> e : new TreeMap<>(f).entrySet()) b.append(b.length() > 0 ? "，" : "").append(e.getKey()).append('=').append(e.getValue());
         last.put(k, b.length() > 1200 ? b.substring(0, 1200) + "……" : b.toString());
         Integer n = times.get(k);
         times.put(k, n == null ? 1 : n + 1);
+        when.put(k, t);
     }
-    synchronized String report() {
+    private static String ago(long ms) { long s = Math.max(0, ms / 1000); return s < 60 ? s + " 秒前" : s / 60 + " 分 " + s % 60 + " 秒前"; }
+    synchronized String report(long t) {
         if (last.isEmpty()) return "没有收到过导航广播";
-        StringBuilder b = new StringBuilder();
-        for (Map.Entry<String, String> e : last.entrySet()) b.append(b.length() > 0 ? "\n\n" : "").append(e.getKey()).append("（").append(times.get(e.getKey())).append(" 条）\n").append(e.getValue());
+        StringBuilder b = new StringBuilder("状态变化：");
+        for (Object[] s : states) b.append(s[1]).append("（").append(ago(t - (Long) s[0])).append("） ");
+        if (states.isEmpty()) b.append("无");
+        for (Map.Entry<String, String> e : last.entrySet()) b.append("\n\n").append(e.getKey()).append("（").append(times.get(e.getKey())).append(" 条，").append(ago(t - when.get(e.getKey()))).append("）\n").append(e.getValue());
         return b.toString();
+    }
+
+    /** 路线或状态是不是装在一段文字里（原厂地图），而不是一项一项分开放（高德地图车机版） */
+    private static boolean boxed(Map<String, Object> extras) {
+        boolean text = false;
+        for (Map.Entry<String, Object> e : extras.entrySet()) {
+            String k = plain(e.getKey());
+            if (k.startsWith("ROUTEREMAIN") || k.equals("EXTRASTATE") || k.equals("STATE") || k.equals("ICON") || k.equals("NEWICON")) return false;
+            if (e.getValue() instanceof String && ((String) e.getValue()).trim().startsWith("{") && !k.startsWith("EXTRA")) text = true;
+        }
+        return text;
+    }
+    /** 道路限速。高德地图叫 LIMITED_SPEED；安卓 9 的原厂地图没有这一项，道路限速放在 CUR_ROAD_SPEED（车速是另一项 CUR_SPEED） */
+    private static int limit(Map<String, Object> f) {
+        for (String k : new String[]{"LIMITED_SPEED", "CUR_ROAD_SPEED"}) { int v = number(f, k, 0); if (v >= 5 && v <= 120 && v % 5 == 0) return v; }
+        return 0;
     }
 
     // ---- 取值 ----

@@ -21,15 +21,15 @@
 python3 准备.py V2.71包.zip V2.72回滚包.zip ../work
 python3 生成主题.py ../work
 python3 打固件.py ../work
-python3 打包.py ../work v12 2025
+python3 打包.py ../work v14 2025
 
 # 辅助驾驶版
 python3 准备.py V2.71包.zip V2.72回滚包.zip ../work-adas
 python3 生成主题.py ../work-adas 辅助驾驶
 python3 打固件.py ../work-adas 辅助驾驶
-python3 打包.py ../work-adas v13 2025 辅助驾驶
+python3 打包.py ../work-adas v14 2025 辅助驾驶
 
-# 做成 8 个发布包，放在 build/发布包_v13/
+# 做成 6 个发布包，放在 build/发布包/
 python3 打发布包.py
 ```
 
@@ -44,6 +44,7 @@ python3 打发布包.py
 | `打固件.py` | 编译 `工具/ext.c`，连同少量程序改动写进固件 |
 | `打包.py`、`打发布包.py` | 做成车机能识别的升级包，并逐项核对 |
 | `导出*.py` | 把布局和图片导出给仪表调试 App 做预览 |
+| `工具/App画面/` | 在电脑上跑仪表程序，导出 App 预览用的各页画面 |
 | `工具/sim.cpp` | 仪表模拟器，在电脑上运行仪表程序，也能和 App 连起来测 |
 | `工具/绘制模拟器/` | 把仪表画面真的画出来，并统计绘制负担，用法见里面的 `说明.txt` |
 | `工具/回执解读.py` | 解读仪表发回的状态：第几页、刷新间隔、命令有没有失败 |

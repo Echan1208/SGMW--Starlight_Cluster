@@ -14,7 +14,7 @@ public class AdasTest {
 
     public static void main(String[] a) throws Exception {
         boolean yes = a[6].equals("yes"); int port = Integer.parseInt(a[5]);
-        Layout l = Layout.parse(read(a[3], "layout.tsv")); l.parseScenes(read(a[3], "scenes.tsv")); l.parseAdas(read(a[3], "adas.tsv"));
+        Layout l = Shelf.load(a[3]);
         // ---- 来回切换不走样 ----
         String s0 = at(l, "Speed_dat"), u0 = at(l, "Speed_unit"); Layout.Row road = l.scenes.get("homen").get(l.byName.get("DrivingBg_Lane")), day = l.scenes.get("homedh").get(l.byName.get("DrivingBg_Lane"));
         String pic = road.image, m0 = at(l, "MapArrow"); Layout.Row arrow = l.scenes.get("mapn").get(l.byName.get("MapArrow")), arrowDay = l.scenes.get("mapdh").get(l.byName.get("MapArrow"));

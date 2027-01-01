@@ -46,7 +46,7 @@ public class LyricTest {
         web.createContext("/", x -> { asked.incrementAndGet(); try { Thread.sleep(wait); byte[] b = jpeg(x.getRequestURI().getPath().equals("/red") ? 0xe01010 : x.getRequestURI().getPath().equals("/green") ? 0x10d010 : 0x1010e0, 1200); if (fail.getAndDecrement() > 0) { x.sendResponseHeaders(503, -1); } else { x.sendResponseHeaders(200, b.length); x.getResponseBody().write(b); } } catch (Exception e) { } x.close(); });
         web.start(); String at = "http://127.0.0.1:" + port, URI = "android.media.metadata.ALBUM_ART_URI", ART = "android.media.metadata.ALBUM_ART";
         Context c = new Context(); String wyy = "com.netease.cloudmusic.iot"; c.getPackageManager().labels.put(wyy, "网易云音乐");
-        Tuner t = new Tuner(Layout.parse(new String(Files.readAllBytes(new File(d + "layout.tsv").toPath()), StandardCharsets.UTF_8)), new Texts(Files.readAllBytes(new File(d + "glyphs.bin").toPath())), port + 1);
+        Tuner t = new Tuner(Shelf.load(d), new Texts(Files.readAllBytes(new File(d + "glyphs.bin").toPath())), port + 1);
         MediaSessionManager s = c.getSystemService(MediaSessionManager.class); MediaController m = new MediaController(wyy); NotificationManager.ok = true;
         MusicFeed f = new MusicFeed(c, t); ClusterService.music = f; f.start(); Thread.sleep(200);
         String[] one = {"作词 : Brayden James", "作曲 : Zachary Montoya", "Don't make this complicated", "I thought that you were worth saving", "I had my head above the clouds", "Now my heart is cold"}, two = {"让我放下伪装", "可你把我留在这个房间", "重回到过去"};

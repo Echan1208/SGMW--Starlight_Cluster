@@ -13,7 +13,7 @@ public class RelaxTest {
     }
     public static void main(String[] a) throws Exception {
         int port = Integer.parseInt(a[5]); boolean two = a[6].equals("2"); int bad = 0; String who = "第" + a[6] + "版/" + a[7] + "  ";
-        Layout l = Layout.parse(new String(Files.readAllBytes(Paths.get(a[3], "layout.tsv")), StandardCharsets.UTF_8)); l.parseScenes(new String(Files.readAllBytes(Paths.get(a[3], "scenes.tsv")), StandardCharsets.UTF_8));
+        Layout l = Shelf.load(a[3]);
         Tuner t = new Tuner(l, new Texts(Files.readAllBytes(Paths.get(a[3], "glyphs.bin"))), port); t.setTime("21:07"); if (two) t.setMusic(true, "歌", "手", new byte[]{1}); t.link.start();
         Process p = new ProcessBuilder(a[0], a[1], a[2]).redirectErrorStream(true).redirectOutput(new File(a[4] + ".log")).start(); PrintStream in = new PrintStream(p.getOutputStream(), true); in.print("boot\ninit\ng 2207dd60 1\nhooktick 30\nlive " + port + " 14 33\ndump " + a[4] + "\n"); in.close();
         long t0 = System.currentTimeMillis(); int step = 0; Proto.Receipt r = null;

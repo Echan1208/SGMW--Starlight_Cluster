@@ -60,7 +60,7 @@ public class RangeFeedTest {
         r.t.show(item, false); s = got(r); check("隐藏跟着隐藏", same(s, "借显示 0"), s);
         r.beat(2); s = got(r); check("有调整时，定时补发也不会把原来的数字露出来", s.isEmpty(), s);
         r.t.setRange(-1); s = got(r); check("关掉：借用期间的调整补给原来的数字，再还给它", same(s, "原框 130,16,46,25", "原 font_size=21", "原 text_color=#FF6900", "原显示 0", "原透明度 128"), s);   // 借用的框本来就藏着，不用再发
-        r.beat(2); s = got(r); check("关掉后只补会被仪表改回去的那几样", new HashSet<>(s).equals(new HashSet<>(Arrays.asList("原 text_color=#FF6900", "原透明度 128", "原显示 0"))), s);
+        r.beat(2); s = got(r); check("关掉后补会被仪表改回去的那几样；停在 P 挡，顺便补位置", new HashSet<>(s).equals(new HashSet<>(Arrays.asList("原 text_color=#FF6900", "原透明度 128", "原显示 0", "原框 130,16,46,25"))), s);
         r.t.resetAll(); s = got(r); check("恢复默认", new HashSet<>(s).containsAll(Arrays.asList("原框 120,11,46,25", "原 text_color=#FFFFFF", "原透明度 255", "原显示 1")), s);
         r.t.setRange(212); s = got(r); check("再打开：只发变了的，最后才换上", s.containsAll(Arrays.asList("借框 120,11,46,25", "借字 212", "借透明度 255", "借 text_color=#FFFFFF")) && s.indexOf("原透明度 0") == s.size() - 2 && s.indexOf("借显示 1") == s.size() - 1, s);
         r.night = false; r.beat(2); s = got(r); check("换到白天主题：字变深色", s.contains("借 text_color=#080D11") && s.contains("原透明度 0"), s); r.night = true; r.beat(1); got(r);
@@ -90,7 +90,7 @@ public class RangeFeedTest {
     // ---- 真正的仪表程序 ----
     static void real(String[] a, int p) throws Exception {
         for (int day = 0; day < 2; day++) {
-            Layout q = Layout.parse(new String(Files.readAllBytes(Paths.get(a[3], "layout.tsv")), StandardCharsets.UTF_8)); q.parseScenes(new String(Files.readAllBytes(Paths.get(a[3], "scenes.tsv")), StandardCharsets.UTF_8));
+            Layout q = Shelf.load(a[3]);
             int port = p + 10 + day; String out = a[4] + (day == 1 ? ".day" : ""); Tuner m = new Tuner(q, new Texts(Files.readAllBytes(Paths.get(a[3], "glyphs.bin"))), port); m.setTime("21:07"); m.setRange(212); m.link.start();
             Process sim = new ProcessBuilder(a[0], a[1], a[2]).redirectErrorStream(true).redirectOutput(new File(out + ".log")).start();
             PrintStream in = new PrintStream(sim.getOutputStream(), true); in.print("boot\ninit\ng 2207dd60 " + (day + 1) + "\nhooktick 30\nlive " + port + " 9 33\ndump " + out + "\n"); in.close();
@@ -98,8 +98,10 @@ public class RangeFeedTest {
             m.setRange(210); sim.waitFor(); m.link.stop();
             String d = new String(Files.readAllBytes(Paths.get(out)), StandardCharsets.UTF_8);
             String box = item(d, "NavLaneTxt7"), stock = item(d, "BatRange_dat");
-            check("真程序：借用的框显示 210，位置和颜色正确", box.contains("\"x\":120,\"y\":11,\"w\":46,\"h\":25,\"visible\":1") && box.contains("\"text\":\"210\"") && box.contains("\"text_color\":\"" + (day == 1 ? "#080D11" : "#FFFFFF") + "\"") && box.contains("Montserrat_Semi_Bold") && box.contains("\"right\""), box);
-            check("真程序：原来的数字全透明，位置没动", stock.contains("\"opacity\":0,") && stock.contains("\"x\":120,\"y\":11,\"w\":46,\"h\":25"), stock);
+            Layout.Item own = q.byName.get("BatRange_dat"); String at = "\"x\":" + own.x + ",\"y\":" + own.y + ",\"w\":" + own.w + ",\"h\":" + own.h;   // 新旧固件的续航位置不同，App 应该已经换到这版固件的布局
+            check("真程序：布局跟着固件换了", q.bottom == (own.y > 400), at);
+            check("真程序：借用的框显示 210，位置和颜色正确", box.contains(at + ",\"visible\":1") && box.contains("\"text\":\"210\"") && box.contains("\"text_color\":\"" + (day == 1 ? "#080D11" : "#FFFFFF") + "\"") && box.contains("Montserrat_Semi_Bold") && box.contains("\"right\""), box);
+            check("真程序：原来的数字全透明，位置没动", stock.contains("\"opacity\":0,") && stock.contains(at), stock);
         }
     }
     static String item(String d, String n) { int i = d.indexOf("\"name\":\"" + n + "\""), e = d.indexOf("\"name\":", i + 10); return i < 0 ? "没找到" : d.substring(i, e < 0 ? d.length() : e); }

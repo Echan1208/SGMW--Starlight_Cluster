@@ -33,7 +33,7 @@ final class Tuner implements Link.Events {
     final Link link;
     final Texts texts;
     volatile Runnable listener = () -> {};
-    /** 换了车型（纯电、混动）或固件（普通版、辅助驾驶版）时叫一声，好记下来 */
+    /** 换了车型（纯电、混动）或固件（普通版、辅助驾驶版，新旧两代布局）时叫一声，好记下来 */
     volatile Runnable kind = () -> {};
     /** 仪表最后停在第几页（-1 = 还不知道）。仪表断电就忘，由 App 记着，下次开机翻回去 */
     volatile int lastPage = -1;
@@ -67,6 +67,18 @@ final class Tuner implements Link.Events {
     private static final int STALL_MS = 800, BEHIND = 8;
     private boolean five, due;
     private long againAt = -AGAIN_MS, statusAt;
+    /** 仪表可能重开过行车页（熄火再点火、连上时还没点火），或丢过命令：车主调过的位置和字号都没了，等它能处理命令了全部补一遍 */
+    private boolean torn;
+    private int busy;
+    private long wholeAt = -AGAIN_MS, wholeGap = AGAIN_MS;
+    private static final long WHOLE_MAX_MS = 60000, OWN_MS = 10000;
+    /** 停车挂 P 挡时顺便轮流补几个元素的位置和字号，这是下一个该轮到的 */
+    private int turn;
+    private static final int TURN = 6;
+    /** 全部补发过几次，写进诊断 */
+    volatile int restored;
+    /** 仪表连上时叫一声 */
+    volatile Runnable linked = () -> {};
 
     Tuner(Layout layout, Texts texts, int... ports) { this.layout = layout; this.texts = texts; this.link = new Link(this, ports); }
 
@@ -238,6 +250,34 @@ final class Tuner implements Link.Events {
         if (!r.live || r.received - r.handled >= BEHIND || r.stallMs > STALL_MS) return true;
         return old != null && (r.dropped != old.dropped || r.failed != old.failed || r.received < old.received || r.page != old.page && (r.page == MUSIC_PAGE || r.page == MAP_PAGE));
     }
+    /** 行车页关着时，仪表还收命令但不处理，排满 16 条后面的就丢掉；关得短的，看两次刷新之间停了多久。刚全部补发过的那几秒画面本来就会停顿，不算 */
+    private static boolean torn(Proto.Receipt r, Proto.Receipt old, long gone) { return r.received - r.handled >= BEHIND || r.stallMs > STALL_MS && gone > OWN_MS || old != null && r.dropped > old.dropped; }
+    /** 从头补发车主的全部调整。仪表又在处理命令了才发，不然发了也是丢掉；一直丢的话越隔越久 */
+    private void mend(Proto.Receipt r, Proto.Receipt old) {
+        synchronized (this) {
+            long gone = now() - wholeAt;
+            if (torn(r, old, gone)) torn = true;
+            // 一边处理一边丢，说明画面开着、只是忙不过来。刚开关行车页时也会碰上一次，所以连着两次才放慢
+            busy = old != null && r.dropped > old.dropped && r.handled - old.handled > BEHIND ? busy + 1 : 0;
+            if (busy > 1) link.slower();
+            if (gone > 2 * WHOLE_MAX_MS) wholeGap = AGAIN_MS;
+            if (!torn || r.received - r.handled >= BEHIND || gone < wholeGap) return;
+            torn = false; wholeAt = now(); wholeGap = Math.min(WHOLE_MAX_MS, wholeGap * 2); restored++;
+        }
+        speed(); sendTime();
+        send(layout.allCommands(false));
+        again(); recover();
+    }
+    /** 上面靠仪表的回执判断，万一没看出来，停着的时候也会慢慢补齐 */
+    private void sweep(Proto.Receipt r) {
+        if (r.feature < 2 || r.gear != 'P' || r.speed != 0) return;
+        List<String> n = layout.edited();
+        for (int k = 0; k < TURN && k < n.size(); k++) {
+            if (turn >= n.size()) turn = 0;
+            Layout.Item i = layout.byName.get(n.get(turn++));
+            if (i != null) send(layout.places(i));
+        }
+    }
     private synchronized void pushMusic() {
         if (!link.five()) return;
         Map<String, byte[]> m = new LinkedHashMap<>();
@@ -318,7 +358,8 @@ final class Tuner implements Link.Events {
     }
 
     @Override public void onReady(Proto.Status s) {
-        synchronized (this) { five = covered = coverReady = false; sent.clear(); roadAt = -ROAD_MS; }
+        synchronized (this) { five = covered = coverReady = torn = false; wholeAt = -AGAIN_MS; wholeGap = AGAIN_MS; sent.clear(); roadAt = -ROAD_MS; }
+        linked.run();
         speed();                                      // 车速最要紧，排在最前面；新旧两版主题的位置一样
         relax();                                      // 越早减负越好
         sendTime();
@@ -336,10 +377,12 @@ final class Tuner implements Link.Events {
         if (r != null && r != lastReceipt) {
             Proto.Receipt old = lastReceipt;
             lastReceipt = r;
-            boolean car = r.feature >= 11 && layout.hybrid != r.hybrid, kit = r.feature >= 2 && layout.adas != r.adas;
+            boolean car = r.feature >= 11 && layout.hybrid != r.hybrid, kit = r.feature >= 2 && layout.adas != r.adas, face = r.feature >= 2 && layout.bottom != r.feature >= Layout.BOTTOM_SINCE;
             if (car) layout.hybrid = r.hybrid;
-            if (kit) { layout.setAdas(r.adas); speed(); }   // 两版固件的车速位置不同
-            if (car || kit) kind.run();
+            if (face) layout.setBottom(r.feature >= Layout.BOTTOM_SINCE);   // 新旧固件的底栏和混动电能页不一样，车主的调整也各存各的
+            if (kit) layout.setAdas(r.adas);
+            if (face || kit) { speed(); sendTime(); }       // 普通版和辅助驾驶版的车速位置不同
+            if (car || kit || face) kind.run();
             keepPage(r);
             boolean first;
             synchronized (this) { first = !five && r.feature >= 2; if (first) five = true; }
@@ -348,6 +391,7 @@ final class Tuner implements Link.Events {
             if (old == null || r.page != old.page || lost(r, old)) oneSidedAt = -ONE_SIDED_MS;   // 仪表可能把颜色改回去了，下一次状态就补
             road();
             if (first) onFive();
+            if (five && r.feature >= 2) mend(r, first ? null : old);
             else if (r.page == MUSIC_PAGE && (old == null || old.page != MUSIC_PAGE)) recover();   // 刚翻到音乐页，封面再发一次
         }
         Proto.Status s = link.status;
@@ -361,10 +405,10 @@ final class Tuner implements Link.Events {
             if (link.five()) {
                 Map<String, byte[]> m = layout.allCommands(true);
                 if (now() - oneSidedAt < ONE_SIDED_MS) m.keySet().removeAll(layout.oneSided()); else oneSidedAt = now();
-                send(m); pushMusic(); pushNav(); pushCover(); keepRange();
+                send(m); pushMusic(); pushNav(); pushCover(); keepRange(); if (r != null) sweep(r);
             }
         }
-        synchronized (this) { if (due && five && link.five() && now() - againAt >= AGAIN_MS) again(); }   // 补发本身也要整屏重画，所以隔 5 秒以上才再补
+        synchronized (this) { if (due && five && link.five() && r != null && r.received - r.handled < BEHIND && now() - againAt >= AGAIN_MS) again(); }   // 补发本身也要整屏重画，所以隔 5 秒以上才再补；行车页关着时发了也是丢掉，等它打开
         listener.run();
     }
 }

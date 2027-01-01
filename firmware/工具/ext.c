@@ -19,6 +19,7 @@
  * 13) gpu_wait/read_px 只是量时间：等显卡、搬画面各花多少毫秒，随回执发给车机
  * 画面流畅的关键：显卡每遇到一个“透明度和上一个不同”的元素，就要把整屏遮罩填一遍、再套一遍（两次 1280x480）。
  *    所以会动的东西一律不用透明度属性：刻度和数字的淡出在拼图时算好；水波纹左右同透明度的排在一起
+ * 16) 第 14 版：电量、油量搬到底栏左右两边，油量多一个百分比；混动车的电能页加回能量流图（flow）、综合能耗、输出功率
  * 4) speed_stub 小菱助手里的“车速字号 150”对应本主题的 183，发默认值时车速不变形 */
 typedef unsigned u32; typedef unsigned char u8; typedef signed short i16;
 /* 辅助驾驶版：车速放高 22 像素，给前车和路面让位置；单位跟车速字号走的比例也不同。回执里带一位标记，App 靠它用对车速位置 */
@@ -69,6 +70,8 @@ struct mi{
   u32 rt,rv,top,bst; int nu,un,gs[2],bfm; u8 slow,odd,half,show,fast,nfast,nskip;
   /* 第 11 版：hy 是不是混动，nt 这台车没有胎压页；kept 开机后翻过页（没翻过就还停在首页，车机 App 看到后会翻回上次那页）；seen 按键位的规格，变了就重新认；drh 混动的模式光晕，hpg 混动电能页的左右两半，fuel 左上角的油量 */
   u8 hy,nt,kept; void*drh,*hpg[2],*fuel;
+  /* 第 14 版：fpc 油量百分比那个数字，fpv 现在写着多少；flw 能量流图上次是按哪种情况画的（看不看得见、日夜） */
+  void*fpc,*un2[2][2],*fbx; u8 fpv,flw;
 };
 #define Z ((struct mi*)0x20296600)
 typedef const char*S;
@@ -77,11 +80,18 @@ static void alpha(void*w,int v){ if(w) set_opacity(w,v); }
 static void img(void*w,S v){ if(w) set_image(w,v); }
 static void sty(void*w,S k,S v){ if(w) set_style(w,k,v); }
 static void txt(void*w,S v){ if(w) set_text(w,v); }
+/* 左对齐的数字后面的单位跟着数字走：按字体里每个数字的宽度（千分之几个字高）算出数字右边在哪儿。元素：+0/+4 位置，+0x38 字数，+0x40 文字（每个字 4 字节） */
+static void follow(u32*a,u32*b,int k,int gap){      /* k 是真实字高占框高的千分之几；车主在 App 里改了字号，框会按比例变高，这里跟着算 */
+  static const short W[10]={699,404,596,552,622,589,627,586,637,627}; int s=0; u32 i,c;
+  if(!a||!b||a[14]>6||!a[16]) return;
+  for(i=0;i<a[14];i++){ c=((const u32*)a[16])[i]; s+=c-'0'<10?W[c-'0']:372; }
+  s=(int)a[0]+(s*(int)a[3]*k+500000)/1000000+gap; if((int)b[0]!=s) move(b,s,(int)b[1]);
+}
 static void val(void*w,int v){ if(!w) return; register void*r0 __asm__("r0")=w; register int r1 __asm__("r1")=v; register u32 r2 __asm__("r2")=0x2014e4f4;
   __asm__ volatile("vmov s0,r1\n vcvt.f32.s32 s0,s0\n blx r2":"+r"(r0),"+r"(r1),"+r"(r2)::"r3","r12","lr","cc","memory","s0","s1","s2","s3","s4","s5","s6","s7","d4","d5","d6","d7"); }
 /* 名字 = 前缀 + 最多三个字符 */
 USED S nm(char*d,S p,int a,int b,int c){ u32 i=0; while((d[i]=p[i])) i++; d[i++]=a; d[i]=b; if(b) i++; d[i]=c; if(c) d[++i]=0; return d; }
-static const S FG[]={"MusicT1","MusicT2","MapRoad","MapDist","MapNext"};
+static const S FG[]={"MusicT1","MusicT2","MapRoad","MapDist","MapNext","MiFuelPct"};
 static const S DM[]={"MusicArtist","MusicIdle","MapLimitT","MapDistU","MapRemain","MapEta","MapIdleL","MapIdleR"};
 static const S PG[]={"subpage1","subpage2","subpage3EV","MusicPage","MapPage"};
 USED void bind(void*win){
@@ -93,7 +103,7 @@ USED void bind(void*win){
   for(i=0;i<5;i++) z->page[i]=lookup(win,PG[i]);
   for(k=0;k<3;k++) z->ring[k]=lookup(win,nm(b,"MiRing",'0'+k,0,0)); z->dots=lookup(win,"MiDots");
   z->boost=lookup(win,"MiBoost"); z->mt=lookup(win,"ModeText"); z->ml=lookup(win,"ModeLine"); z->out=lookup(win,"PowBarOut"); z->reg=lookup(win,"PowBarReg");
-  z->drv=lookup(win,"DriveMode_EV"); z->drh=lookup(win,"DriveMode_PHEV"); z->hpg[0]=lookup(win,"subpage3PHEV"); z->hpg[1]=lookup(win,"subpage5PHEV"); z->fuel=lookup(win,"MiFuel"); z->ptx=lookup(win,"Power_text"); z->pda=lookup(win,"Power_data");
+  z->drv=lookup(win,"DriveMode_EV"); z->drh=lookup(win,"DriveMode_PHEV"); z->hpg[0]=lookup(win,"subpage3PHEV"); z->hpg[1]=lookup(win,"subpage5PHEV"); z->fuel=lookup(win,"MiFuel"); z->fpc=lookup(win,"MiFuelPct"); z->fbx=lookup(win,"MiFlow"); z->un2[0][0]=lookup(win,"BatSoc_dat"); z->un2[0][1]=lookup(win,"BatSoc_unit"); z->un2[1][0]=lookup(win,"FuelOilRange_dat"); z->un2[1][1]=lookup(win,"FuelOilRange_unit"); z->ptx=lookup(win,"Power_text"); z->pda=lookup(win,"Power_data");
   z->mon=lookup(win,"MusicOn"); z->moff=lookup(win,"MusicOff"); z->pon=lookup(win,"MapOn"); z->poff=lookup(win,"MapOff"); z->clk=lookup(win,"ODO_text");
 }
 /* 定时器结构：第 10 个字是元素。元素：+0x24 第 2 位可见，+0x44 上级（第 10 版以前误用 +0x54，上级藏着时照样重画），+0xa0/+0xa4 原程序自己的“要不要重画”。返回 8 = 继续定时 */
@@ -139,12 +149,11 @@ USED void apply_theme(void*win,int th){
   for(i=0;i<2;i++){ int q=i?'R':'L';                                                                   /* 刻度和数字的颜色由 compose 管 */
     img(z->arc[i],nm(b,"MiArc",q,th,0)); img(z->line[i],nm(b,"MiLine",th,0,0)); }
   img(z->dots,nm(b,"MiDots",th,0,0));
-  { static const char*const U[28]={"Trip_text","Speed_unit","BatSoc_unit","BatRange_unit","FuelOilRange_unit","Power_unit","Trip_unit","ODO_unit","PowerPct_unit","Voltage_unit","Current_unit","MotorSpeed_unit",
-      "PowerPct_text","Voltage_text","Current_text","MotorSpeed_text","TirePressure_LFunit","TirePressure_LRunit","TirePressure_RFunit","TirePressure_RRunit",
-      "Page3_AvgEngConsp_BatText","Page3_AvgEngConsp_BatUnit","Page3_AvgEngConsp_FuelText","Page3_AvgEngConsp_FuelUnit","Page5_TotalRange_Text","Page5_TotalRange_Unit","Page5_HEVOdo_Text","Page5_HEVOdo_Unit"};
-    for(i=0;i<28;i++){ void*w=lookup(win,U[i]); if(w){ alpha(w,255); sty(w,"text_color",th=='1'?"#9FA1A3":"#6E7072"); } } }   /* 直接用调好的灰色，不用半透明 */
-  img(lookup(win,"MusicNone"),nm(b,"MusicNone",th,0,0)); img(lookup(win,"MusicFrame"),nm(b,"MusicFrame",th,0,0));
-  for(i=0;i<5;i++) color(lookup(win,FG[i]),0,night);
+  { static const char*const U[21]={"Trip_text","Speed_unit","BatSoc_unit","BatRange_unit","FuelOilRange_unit","Power_unit","Trip_unit","ODO_unit","PowerPct_unit","Voltage_unit","Current_unit","MotorSpeed_unit",
+      "PowerPct_text","Voltage_text","Current_text","MotorSpeed_text","TirePressure_LFunit","TirePressure_LRunit","TirePressure_RFunit","TirePressure_RRunit","MiFuelPctU"};
+    for(i=0;i<21;i++){ void*w=lookup(win,U[i]); if(w){ alpha(w,255); sty(w,"text_color",th=='1'?"#9FA1A3":"#6E7072"); } } }   /* 直接用调好的灰色，不用半透明 */
+  img(lookup(win,"MiHevT"),nm(b,"MiHevT",th,0,0)); img(lookup(win,"MusicNone"),nm(b,"MusicNone",th,0,0)); img(lookup(win,"MusicFrame"),nm(b,"MusicFrame",th,0,0));
+  for(i=0;i<6;i++) color(lookup(win,FG[i]),0,night);
   for(i=0;i<8;i++) color(lookup(win,DM[i]),1,night);
 }
 /* 刻度：每 5 像素 1 km/h，大格 50 像素 = 10 km/h。刻度有头有尾：前进到 220 km/h（第 110 格），倒车到 50 km/h（第 -25 格）；中间的大数字仍是真实车速。
@@ -266,12 +275,12 @@ static void preload(struct mi*z,u32 now){
 #define MS (*(volatile u32*)0x2207e8d0)                                                              /* 系统毫秒 */
 /* ---- 水波纹期间的整屏拼图 ----
  * MiFlat（1280x480 空白图）放拼好的画面，MiWork（512x256 空白图）当工作内存：这一帧和上一帧画了什么、字形缓存、算字形用的草稿 */
-#define LN 160
+#define LN 200
 #define GN 192
 #define ACC 24576
 struct it{ u32 p,s,c; float f; short x0,y0,x1,y1,ox,oy; u8 kind,al; short pad; };                        /* 1 图片 2 字 3 色块 4 蓝绿红顺序的图片（封面） */
 struct ge{ u32 font,key; float f; short x,y,w,h; u32 off; };
-#define UN 96
+#define UN 128
 struct un{ u32 w; short a,n; u8 g,k; short pad; };                                                       /* 一小块（一个元素连同它的下级）：在列表里从第几样起、共几样，归哪一半，排一次大约多费事 */
 struct wk{ u32 mark,dots,cur,cnt[2],ng,top,cu[2],cv; struct it it[2][LN]; struct un un[2][UN]; struct ge g[GN]; };
 #define PCAP (512*256*4-ACC*4-(u32)sizeof(struct wk))
@@ -528,7 +537,9 @@ USED void mi_tick(u32*cur,void*win){
   if(newth||z->force){ img(z->chk,nm(b,"SubpageNum5_",'1'+z->pg,'_',th)); z->force=0; }
   if(newth||mode!=z->mode){ int w=40; S t="标准",c=th=='1'?"#4D93FF":"#2B7BFF";
     if(mode=='S'){ t="运动"; c=th=='1'?"#FF3B45":"#E0162A"; } else if(mode=='E'){ t="经济"; c="#21B04B"; } else if(mode=='e'){ t="经济+"; c="#12B886"; w=52; }
-    z->mode=mode; txt(z->mt,t); sty(z->mt,"text_color",c); sty(z->ml,"bg_color",c); if(z->ml) set_rect(z->ml,1220-w/2,469,w,3); }
+    z->mode=mode; txt(z->mt,t); sty(z->mt,"text_color",c); sty(z->ml,"bg_color",c); if(z->ml) set_rect(z->ml,1193-w/2,464,w,3); }
+  if(hy){ int v=cur[14]>>16&255; if(v>100) v=100; if(all||v!=z->fpv){ z->fpv=v; txt(z->fpc,v>99?"100":v>9?nm(b,"",'0'+v/10,'0'+v%10,0):nm(b,"",'0'+v,0,0)); } }   /* 油量百分比：和油量条同一个数 */
+  follow(z->un2[0][0],z->un2[0][1],710,1); if(hy) follow(z->un2[1][0],z->un2[1][1],680,2);
   z->speed=speed; z->kw=kw; z->gear=gear;
   if(pct!=z->pct||all){ z->pct=pct; for(i=0;i<2;i++){ val(z->pow[0][i],pct>0?pct:0); val(z->pow[1][i],pct<0?-pct:0); } }
   int ow=kw>0?kw*178/1500:0,rw=kw<0?-kw*55/750:0; if(ow>178) ow=178; if(rw>55) rw=55;
@@ -543,6 +554,14 @@ USED void mi_tick(u32*cur,void*win){
   if(R->head!=z->rxs){ z->rxs=R->head; z->idle=0; z->live=1; } else if(z->live&&(z->idle+=dt)>12000){ z->live=0; vis(z->mon,0); vis(z->moff,1); vis(z->pon,0); vis(z->poff,1); vis(z->clk,0); }
 }
 
+/* 能量流图：交给原厂的更新程序（14 种状态，决定换哪张图、哪几段在流动）。原厂程序不管看不看得见都让动画一直转，每转一下就重画一次屏幕，
+ * 所以看不见时（不在这一页，或车主在 App 里把它隐藏了）告诉它“现在没有能量流动”，动画就停了；翻回来或换日夜时让它整个重画一遍 */
+USED int flow_gate(u32*prev,u32*cur){
+  struct mi*z=Z; u32 c[27]; int i,k=z->hy&&z->pg==2&&z->chk&&z->fbx&&(((u32*)z->fbx)[9]&4); for(i=0;i<27;i++) ((volatile u32*)c)[i]=cur[i];
+  if(!k) c[15]&=~0xff00u; else k=z->theme;
+  if(k!=z->flw){ z->flw=k; prev[15]|=0xff00; }
+  return ((int(*)(u32*,u32*))0x20194a9c)(prev,c);
+}
 USED void rx_c(const u8*p,u32 len){
   if(len<3||len>CAP||p[0]!=1){ R->drop++; return; }
   u32 h=R->head; if(h-R->tail>=N){ R->drop++; return; }
@@ -594,7 +613,7 @@ USED int stat_entry(int sock){
     for(i=4;i<20;i++) sum+=o[i];
     o[20]=(u8)(0-sum);
     for(i=0;i<32;i++) o[21+i]=s[i];
-    o[53]=12;o[54]=Z->pg;o[55]=Z->gold;o[56]=Z->mode;o[57]=(u8)Z->avg;o[58]=(u8)(Z->avg>>8);o[59]=(u8)Z->speed;o[60]=(u8)(Z->speed>>8);o[61]=(u8)Z->kw;o[62]=(u8)(Z->kw>>8);o[63]=Z->gear;o[64]=Z->raw;o[65]=Z->live;{ u32 g=Z->gap; Z->gap=0; if(g>65535) g=65535; o[66]=(u8)g; o[67]=(u8)(g>>8); o[68]=Z->hy; }   /* 第二版主题才有：功能版本（3 = 封面能正常显示，4 = 刻度不再用透明度，5 = 有导航进度条，7 = 动画按时间走、带每帧耗时，8 = 刻度拼成两张图、带分段耗时，9 = 水波纹整屏拼图，11 = 支持混动，12 = 路面图不再被挪走）、当前页、水波纹、模式、刷新间隔 x16、车速、功率、挡位、按键原值、最长刷新间隔（毫秒）、是不是混动 */
+    o[53]=14;o[54]=Z->pg;o[55]=Z->gold;o[56]=Z->mode;o[57]=(u8)Z->avg;o[58]=(u8)(Z->avg>>8);o[59]=(u8)Z->speed;o[60]=(u8)(Z->speed>>8);o[61]=(u8)Z->kw;o[62]=(u8)(Z->kw>>8);o[63]=Z->gear;o[64]=Z->raw;o[65]=Z->live;{ u32 g=Z->gap; Z->gap=0; if(g>65535) g=65535; o[66]=(u8)g; o[67]=(u8)(g>>8); o[68]=Z->hy; }   /* 第二版主题才有：功能版本（3 = 封面能正常显示，4 = 刻度不再用透明度，5 = 有导航进度条，7 = 动画按时间走、带每帧耗时，8 = 刻度拼成两张图、带分段耗时，9 = 水波纹整屏拼图，11 = 支持混动，12 = 路面图不再被挪走）、当前页、水波纹、模式、刷新间隔 x16、车速、功率、挡位、按键原值、最长刷新间隔（毫秒）、是不是混动 */
     /* 第 7 版多 8 字节：平时、水波纹时画一帧平均多少毫秒 x16，这段时间最久的一帧（毫秒），画了多少帧，现在的画面间隔（毫秒），开机后是不是还没翻过页（第 11 版起）。第 8 版再多 8 字节：平时、水波纹时等显卡和搬画面各平均多少毫秒 x16 */
     { struct mi*z=Z; u32 n=z->frames-z->seen_fr; z->seen_fr=z->frames; if(n>255) n=255; for(i=0;i<2;i++){ o[69+2*i]=(u8)z->cost[i]; o[70+2*i]=(u8)(z->cost[i]>>8); } o[73]=z->cmax; z->cmax=0; o[74]=(u8)n; o[75]=z->iv; o[76]=!z->kept|ADAS<<1;
       for(i=0;i<4;i++){ u32 v=z->av[i>>1][i&1]; o[77+2*i]=(u8)v; o[78+2*i]=(u8)(v>>8); }

@@ -22,16 +22,16 @@ bash build.sh
 
 | 文件 | 作用 |
 |---|---|
-| `ClusterService`、`Boot` | 后台服务，开机自动连接 |
+| `ClusterService`、`Boot`、`Watch`、`Hub` | 后台服务，开机自动连接，被清理后自己恢复 |
 | `Link`、`Proto` | 和仪表通信。仪表主动连车机的 10004 或 10005 端口 |
 | `Tuner`、`Layout` | 元素的位置、大小、颜色，哪些内容要发、什么时候重发 |
 | `MusicFeed`、`MusicApps`、`SongName` | 识别正在播放的歌曲，取歌名、歌手和封面 |
-| `NavFeed`、`NavCast`、`NavTrack`、`Route` | 导航信息和道路限速 |
+| `NavFeed`、`NavCast`、`NavAsk`、`NavTrack`、`Route` | 导航信息和道路限速 |
 | `RangeFeed` | 读取里程记录 App 的预估续航 |
 | `LocalAdb` | 通过车机自己的调试服务，给自己开启“通知使用权” |
 | `MainActivity`、`PreviewView`、`Ui` | 界面和预览 |
 
-`assets/` 里的布局和图片由 `firmware/` 里的三个 `导出*.py` 从主题固件导出。
+`assets/` 里的布局和图片由 `firmware/` 里的 `导出*.py` 从主题固件导出。`assets/old/` 是 V3.31 及更早主题的布局，App 连上仪表后按固件版本自动选用。
 
 ## 几条容易踩的坑
 

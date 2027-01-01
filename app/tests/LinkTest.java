@@ -21,7 +21,7 @@ public class LinkTest {
 
     public static void main(String[] a) throws Exception {
         Path res = Paths.get(a[3]).getParent(); glyphs = Files.readAllBytes(res.resolve("glyphs.bin")); String scenes = new String(Files.readAllBytes(res.resolve("scenes.tsv")), StandardCharsets.UTF_8);
-        Layout l = Layout.parse(new String(Files.readAllBytes(Paths.get(a[3])), StandardCharsets.UTF_8)); l.parseScenes(scenes);
+        Layout l = Shelf.load(new File(a[3]).getAbsoluteFile().getParent());
         if (a.length > 5) P = Integer.parseInt(a[5]);   // 端口起点，几份测试可以同时跑
         // ---- 只测逻辑 ----
         Layout.Item sp = l.byName.get("Speed_dat"), trip = l.byName.get("Trip_text");
@@ -34,7 +34,7 @@ public class LinkTest {
         for (Map.Entry<String, String[]> q : Layout.GROUPS.entrySet()) for (String n : q.getValue()) if (l.byName.get(n) == null) check("分组里的元素存在 " + n, false, "");
         l.scaleText(sp, 100); check("改字号时框跟着变、中心不动", Arrays.equals(l.rect(sp), new int[]{552, 141, 175, 101}), Arrays.toString(l.rect(sp))); l.scaleText(sp, 183); check("字号改回来等于出厂", l.edits.isEmpty(), l.save());
         l.setRect(sp, 470, 100, 330, 170); l.setSize(sp, 160); l.setColor(trip, "#FF8800"); l.setAlpha(trip, 200); l.setShown(l.byName.get("ODO_unit"), false);
-        String saved = l.save(); Layout l2 = Layout.parse(new String(Files.readAllBytes(Paths.get(a[3])), StandardCharsets.UTF_8)); l2.restore("坏行\nSpeed_dat\trect\t1,2\nNoSuch\tsize\t9\n" + saved); check("保存再读回一致", saved.equals(l2.save()), saved.split("\n").length + " 行");
+        String saved = l.save(); Layout l2 = Shelf.load(new File(a[3]).getAbsoluteFile().getParent()); l2.restore("坏行\nSpeed_dat\trect\t1,2\nNoSuch\tsize\t9\n" + saved); check("保存再读回一致", saved.equals(l2.save()), saved.split("\n").length + " 行");
         for (Layout.Item i : l.items) if (i.type.equals("label") && i.h > 1 && (l.rect(i)[3] < l.size(i) || i.h < i.size)) check("文字框不能比字矮 " + i.name, false, "");
         // ---- 拆包：每次只给一个字节，前面夹乱码 ----
         int[] n = new int[1]; Proto.Parser p = new Proto.Parser(new Proto.Sink() { public void onStatus(Proto.Status s) { n[0]++; } public void onReceipt(Proto.Receipt r) {} });
@@ -69,7 +69,7 @@ public class LinkTest {
         for (String w : want) check("仪表里的最终结果 " + w.replace("\"", ""), d.contains(w), "");
         check("时间没有被仪表自己藏掉，位置正确", clock(d).equals("true 1168 13 112 31 21:07"), clock(d));
         // ---- 白天主题：时间要变深色 ----
-        Layout dl = Layout.parse(new String(Files.readAllBytes(Paths.get(a[3])), StandardCharsets.UTF_8)); dl.parseScenes(scenes); Tuner dt = new Tuner(dl, new Texts(glyphs), P + 6); dt.setTime("08:30"); dt.link.start();
+        Layout dl = Shelf.load(new File(a[3]).getAbsoluteFile().getParent()); Tuner dt = new Tuner(dl, new Texts(glyphs), P + 6); dt.setTime("08:30"); dt.link.start();
         Process day = new ProcessBuilder(a[0], a[1], a[2]).redirectErrorStream(true).redirectOutput(new File(a[4] + ".log")).start(); PrintStream di = new PrintStream(day.getOutputStream(), true); di.print("boot\ninit\ng 2207dd60 2\nhooktick 5\nlive " + (P + 6) + " 5 33\ndump " + a[4] + ".day\n"); di.close();
         check("白天主题能认出来", until(() -> !dl.night, 6000), ""); day.waitFor(); dt.link.stop(); String dd = new String(Files.readAllBytes(Paths.get(a[4] + ".day")), StandardCharsets.UTF_8); int at = dd.indexOf("\"name\":\"ODO_text\""); check("什么都没调时，车速框够高、看得见", dd.contains("\"name\":\"Speed_dat\",\"type\":\"label\",\"x\":480,\"y\":100,\"w\":320,\"h\":184"), ""); check("白天主题下时间看得见", clock(dd).matches("true 1168 13 112 31 08:30"), clock(dd)); check("白天主题下时间是深色", dd.substring(at, at + 500).contains("#080D11"), "");
         System.out.println(bad == 0 ? "全部通过" : bad + " 项失败"); System.exit(bad == 0 ? 0 : 1);

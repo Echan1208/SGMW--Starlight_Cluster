@@ -27,7 +27,7 @@ public class Shot {
         Tuner t = Hub.get(a);
         java.io.PrintStream o = new java.io.PrintStream(out + "/位置.txt", "UTF-8");
         int n = 0;
-        for (String g : Layout.GROUPS.keySet()) { if (!Layout.fits(g, t.layout.hybrid)) continue; pick(g); size(); boxes("元素" + n++, a.root, 0, 0, o); }
+        for (String g : Layout.GROUPS.keySet()) { if (!t.layout.fits(g)) continue; pick(g); size(); boxes("元素" + n++, a.root, 0, 0, o); }
         for (String g : v[2].split(",")) { pick(g); size(); boxes(g.replace("和", "与").replace("投图测试", "图像传输测试"), a.root, 0, 0, o); }
         o.close();
         if (v.length > 3) System.exit(0);
@@ -38,7 +38,7 @@ public class Shot {
         pick("方案与恢复"); scene("power"); shot("方案"); pick("连接与数据"); shot("连接"); pick("动画演示"); shot("演示"); pick("图像传输测试"); shot("投图"); pick("关于"); shot("关于");
         android.content.pm.PackageManager.range = 0; pick("连接与数据"); shot("没装里程记录"); android.content.pm.PackageManager.range = 1; pick("连接与数据"); shot("里程记录太旧"); android.content.pm.PackageManager.range = 2; Hub.prefs(a).edit().putBoolean(Hub.RANGE, true).apply(); t.setRange(212); call("refresh", new Class<?>[0]); pick("连接与数据"); scene("home"); shot("续航已打开"); Hub.prefs(a).edit().putBoolean(Hub.RANGE, false).apply(); t.setRange(-1);
         android.app.NotificationManager.ok = false; pick("连接与数据"); shot("未授权"); android.app.NotificationManager.ok = true;
-        t.layout.hybrid = true; call("refresh", new Class<?>[0]); pick("油量与续航"); shot("混动主页"); pick("近50km电耗"); shot("混动电能"); t.layout.hybrid = false; call("refresh", new Class<?>[0]); pick("车速");
+        t.layout.hybrid = true; call("refresh", new Class<?>[0]); pick("油量与续航"); shot("混动主页"); pick("能耗与里程"); shot("混动电能"); pick("能量流图"); shot("混动能量流"); t.layout.setBottom(false); call("refresh", new Class<?>[0]); pick("油量与续航"); shot("旧固件混动主页"); pick("近50km电耗"); shot("旧固件混动电能"); t.layout.hybrid = false; call("refresh", new Class<?>[0]); pick("电量与续航"); scene("home"); shot("旧固件纯电主页"); t.layout.setBottom(true); t.layout.hybrid = true; call("refresh", new Class<?>[0]); t.layout.hybrid = false; call("refresh", new Class<?>[0]); pick("车速");
         pick("歌曲名称"); Field f = MainActivity.class.getDeclaredField("day"); f.setAccessible(true); ((TextView) f.get(a)).performClick(); shot("音乐白天"); System.exit(0);
     }
 }

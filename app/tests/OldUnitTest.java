@@ -13,7 +13,7 @@ public class OldUnitTest {
 
     public static void main(String[] a) throws Exception {
         NavCast c = new NavCast();
-        check("还没收到过", c.report().startsWith("没有收到过") && !c.started(), "");
+        check("还没收到过", c.report(0).startsWith("没有收到过") && !c.started(), "");
         c.take(map("DATA_JSON", "{\"EXTRA_STATE\":8}"), 0); check("打包的“开始导航”", c.started() && c.nav(1000) == null, "");
         String j = "{\"KEY_TYPE\":10001,\"TYPE\":0,\"NEW_ICON\":2,\"ROUTE_REMAIN_DIS\":12400,\"SEG_REMAIN_DIS\":350,\"ROUTE_REMAIN_TIME\":1260,\"ROUTE_ALL_DIS\":20000,\"LIMITED_SPEED\":60,\"CUR_ROAD_NAME\":\"\\u67f3\\u5de5大道\",\"NEXT_ROAD_NAME\":\"桂中\\/大道\"}";
         c.take(map("DATA_JSON", j), 2000); Nav n = c.nav(2000);
@@ -35,10 +35,10 @@ public class OldUnitTest {
         c.take(map("DATA_JSON", "{{{[[\"\\u12"), 500000); c.take(map("DATA_JSON", null, "X", new int[3]), 500000); c.take(new HashMap<>(), 500000);
         StringBuilder big = new StringBuilder("{"); for (int i = 0; i < 9000; i++) big.append("\"K").append(i).append("\":\"\\\"").append(i).append("\","); long t0 = System.nanoTime(); c.take(map("DATA_JSON", big + "\"E\":1}"), 500000); long ms = (System.nanoTime() - t0) / 1000000;
         check("残缺的、空的、特别长的都不出错", c.nav(500000) == null && ms < 1500, ms + " 毫秒");
-        String r = c.report(); check("诊断里有每种广播的次数和内容", r.contains("10001（") && r.contains("13011（1 条）") && r.contains("未注明种类（") && r.length() < 8000, r.length() + " 字");
+        String r = c.report(500000); check("诊断里有每种广播的次数和内容", r.contains("10001（") && r.contains("13011（1 条，") && r.contains("未注明种类（") && r.length() < 8000, r.length() + " 字");
 
         // ---- 颜色 ----
-        Layout l = Layout.parse(read(a[0], "layout.tsv")); l.parseScenes(read(a[0], "scenes.tsv"));
+        Layout l = Shelf.load(a[0]);
         Layout.Item v = l.byName.get("Speed_dat"); l.setColor(v, "#FFFFFF");
         check("白色车速：夜间照旧，白天换成本来的深色", l.color(v, true).equals("#FFFFFF") && !l.color(v, false).equals("#FFFFFF"), l.color(v, true) + " " + l.color(v, false));
         l.night = true; String cn = new String(all(l), StandardCharsets.UTF_8); l.night = false; String cd = new String(all(l), StandardCharsets.UTF_8);

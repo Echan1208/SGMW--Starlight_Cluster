@@ -65,7 +65,7 @@ public final class MainActivity extends Activity implements PreviewView.Listener
     private TextView testKey;
     private int demoRun;
     /** 界面现在按哪种车型排的 */
-    private boolean hybrid, adas;
+    private boolean hybrid, adas, bottom;
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
@@ -103,6 +103,8 @@ public final class MainActivity extends Activity implements PreviewView.Listener
         preview.night = layout.night;
         scene("home", false);
         pick(chosen);
+        Hub.note(this, "打开界面");
+        Watch.plan(this);
         if (Hub.prefs(this).getBoolean(Hub.ON, true)) Hub.start(this);
         if (needsFile()) askFile();
     }
@@ -136,8 +138,7 @@ public final class MainActivity extends Activity implements PreviewView.Listener
         r.addView(new View(this), Ui.at(0, 1, 1));
         connect = ui.key("", Ui.KEY, () -> {
             boolean on = !ClusterService.running;
-            Hub.prefs(this).edit().putBoolean(Hub.ON, on).apply();
-            if (on) Hub.start(this); else { stopTest(); Hub.stop(this); }
+            if (on) { Hub.on(this); Hub.start(this); } else { stopTest(); Hub.off(this); Hub.stop(this); }
             main.postDelayed(refresh, 300);
         });
         r.addView(connect, Ui.at(-2, 48, 0, 12, 0, 0, 0));
@@ -151,7 +152,7 @@ public final class MainActivity extends Activity implements PreviewView.Listener
         status.setText(ok ? "已连接仪表 · " + s.version : run ? "正在连接仪表中..." : "未连接到仪表");
         connect.setText(run ? "断开连接" : "连接仪表");
         open.setAlpha(l.five() ? 1 : .4f);
-        if (hybrid != layout.hybrid || adas != layout.adas) kind();
+        if (hybrid != layout.hybrid || adas != layout.adas || bottom != layout.bottom) kind();
         live();
         update.run();
         preview.invalidate();
@@ -162,7 +163,7 @@ public final class MainActivity extends Activity implements PreviewView.Listener
         MusicFeed m = ClusterService.music;
         if (m == null || !m.refused || !Hub.visible || MusicListener.allowed(this) || Hub.prefs(this).getBoolean(ASKED, false)) return;
         Hub.prefs(this).edit().putBoolean(ASKED, true).apply();
-        new AlertDialog.Builder(this).setTitle("授权音乐识别").setMessage("仪表显示歌曲名称和封面需要“通知使用权”。\n请在接下来的页面中开启“仪表调试”。").setPositiveButton("前往授权", (d, w) -> access()).setNegativeButton("暂不", null).show();
+        new AlertDialog.Builder(this).setTitle("授权音乐识别").setMessage("仪表显示歌曲名称和封面，以及重启车机后自动连接仪表，都需要“通知使用权”。\n请在接下来的页面中开启“仪表调试”。").setPositiveButton("前往授权", (d, w) -> access()).setNegativeButton("暂不", null).show();
     }
     private static final String ASKED = "musicAsked";
     /** 正在放歌、正在导航时，预览里换成真实内容 */
@@ -221,9 +222,9 @@ public final class MainActivity extends Activity implements PreviewView.Listener
         kinds();
         return box;
     }
-    /** 混动和纯电的元素不完全一样，列表里只留这辆车有的 */
-    private void kinds() { hybrid = layout.hybrid; adas = layout.adas; for (String g : Layout.GROUPS.keySet()) entries.get(g).setVisibility(Layout.fits(g, hybrid) ? View.VISIBLE : View.GONE); }
-    private void kind() { kinds(); pick(tool() || Layout.fits(chosen, hybrid) ? chosen : "车速"); }
+    /** 混动和纯电、新旧固件的元素不完全一样，列表里只留这辆车有的 */
+    private void kinds() { hybrid = layout.hybrid; adas = layout.adas; bottom = layout.bottom; for (String g : Layout.GROUPS.keySet()) entries.get(g).setVisibility(layout.fits(g) ? View.VISIBLE : View.GONE); }
+    private void kind() { kinds(); pick(tool() || layout.fits(chosen) ? chosen : "车速"); }
     private void entry(LinearLayout to, String name) {
         Ui.Entry e = new Ui.Entry(ui, name, () -> pick(name));
         entries.put(name, e);
@@ -331,7 +332,7 @@ public final class MainActivity extends Activity implements PreviewView.Listener
         final TextView st = ui.text("", 20, Ui.TEXT), ft = ui.text("", 20, Ui.TEXT);
         final int base = words ? word(g).size : 50;
         final SeekBar sb = ui.slider(Math.max(12, base / 2), Math.min(200, Math.max(base + 12, base * 2)), base, (v, d) -> { resize(v); if (d) done(); else update.run(); });
-        if (words) { c.addView(st, Ui.at(-1, -2, 0, 2, 4, 0, 0)); c.addView(sb, Ui.at(-1, 54)); }
+        if (words) { c.addView(st, Ui.at(-1, -2, 0, 2, 4, 0, 0)); c.addView(Ui.usable(sb, !Layout.sizeLocked(g)), Ui.at(-1, 54)); }
         c.addView(Ui.usable(ft, !locked), Ui.at(-1, -2, 0, 2, 8, 0, 0));
         final SeekBar fb = ui.slider(10, 100, 100, (v, d) -> { for (Layout.Item i : layout.group(g)) tuner.fade(i, Math.round(i.alpha * v / 100f)); if (d) done(); else update.run(); });
         c.addView(Ui.usable(fb, !locked), Ui.at(-1, 54));
@@ -362,7 +363,7 @@ public final class MainActivity extends Activity implements PreviewView.Listener
             if (!fb.isPressed()) fb.setProgress(p);
             shown.set(!off(g));
             String now = null;
-            for (Layout.Item i : layout.group(g)) if (i.type.equals("label") && layout.edits.containsKey(i.name)) now = layout.edits.get(i.name).color;
+            for (Layout.Item i : layout.group(g)) { Layout.Edit q = layout.edits.get(i.name); if (i.type.equals("label") && q != null) now = q.color; }
             for (int k = 0; k < dots.size(); k++) dots.get(k).choose(COLORS[k].equalsIgnoreCase(now));
         };
     }
@@ -434,7 +435,7 @@ public final class MainActivity extends Activity implements PreviewView.Listener
         LinearLayout a = block("仪表连接", 1);
         TextView link = fact(a, "连接状态"), page = fact(a, "当前页面"), frame = fact(a, "画面间隔"), count = fact(a, "指令统计");
         a.addView(new View(this), Ui.at(1, 0, 1));
-        a.addView(new Ui.Toggle(ui, "开机自动连接", Hub.auto(this), (v, d) -> Hub.prefs(this).edit().putBoolean(Hub.AUTO, v == 1).apply()), Ui.at(-1, 56));
+        a.addView(new Ui.Toggle(ui, "开机自动连接", Hub.auto(this), (v, d) -> { Hub.prefs(this).edit().putBoolean(Hub.AUTO, v == 1).apply(); Watch.plan(this); }), Ui.at(-1, 56));
         LinearLayout b = block("音乐与导航", 1.25f);
         TextView app = fact(b, "音乐来源"), song = fact(b, "当前歌曲"), navi = fact(b, "导航状态"), limit = fact(b, "道路限速");
         b.addView(new View(this), Ui.at(1, 0, 1));
@@ -500,7 +501,12 @@ public final class MainActivity extends Activity implements PreviewView.Listener
     private void diagnose() {
         NavFeed n = ClusterService.navi;
         if (n == null) { toast("请先连接仪表"); return; }
-        TextView t = ui.text(n.report(), 18, Ui.SOFT);
+        toast("正在询问地图");
+        n.askNow();
+        main.postDelayed(() -> { if (!isFinishing() && !isDestroyed()) diagnosis(n); }, 2500);     // 等地图回答
+    }
+    private void diagnosis(NavFeed n) {
+        TextView t = ui.text(n.report() + "\n\n" + Hub.notes(this), 18, Ui.SOFT);
         t.setPadding(32, 16, 32, 8);
         ScrollView v = new ScrollView(this);
         v.addView(t);
